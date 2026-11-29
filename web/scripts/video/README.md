@@ -89,6 +89,13 @@ scenes whose camera is the lab's. Scenes so far:
   stage 190, orbit 440), `retour` (the way back: drogues 200, mains 260, sea 468), `descent&to=lune|mars`,
   `dock` (the « amarrage » game flown by an autopilot, `&z=`), `space&city=…&commune=…&kind=…&doing=…&storm=1`
   (the station, the cupola, the Moon base and the Margouillat, Mars and its storm).
+- The world (`monde.tsx`, films `monde.json` « Le tour du monde » and `gens.json` « Les gens du monde »): `lm&ids=a,b,c`
+  (landmarks one after the other, each framed by its own size and turned round, its city on a chip), `plateau` (the
+  Pyramide, the Tour F and the cathedral; `&night=1`), `decollage&t=36,47` (Air Lagune taking off at Félix-Houphouët-Boigny,
+  a chase camera), `aeroports&ids=new-york,sao-paulo,madrid` (GenericAirport, signs in the language there), `hall&city=`
+  (AirportInside), `carte` (the OfflineMap and the lines out of Abidjan), `train&kind=velora|lumio`, `teints`,
+  `coiffures(&only=hijab,turban)`, `visages`, `foule&cities=tokyo,paris,…` (each country's people), `creer` (the game's
+  creator, its world and updates stood in for). The people's scenes answer the updates' question themselves: all open.
 
 - Farm (`ferme.tsx`, film `ferme.json`): `ferme-champ` (a village plot, FermeLandmark: `&id=`, the Sim's field `&stage=&crop=&g=a,b`
   growing over the shot, `&act=` the work row by row `&rows=a,b`, the Sim in the act's pose with its tool, `&at=` or `&path=`,

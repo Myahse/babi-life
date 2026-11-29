@@ -1,0 +1,21 @@
+{
+  "name": "babi-life-gens-du-monde",
+  "title": "Les gens du monde",
+  "badge": "NOUVEAU · LES GENS DU MONDE",
+  "fps": 30,
+  "formats": ["vertical", "landscape"],
+  "voice": {"id": "KSyQzmsYhFbuOhqj1Xxv", "name": "Lea - UGC creator", "model": "eleven_multilingual_v2", "settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "speed": 1.1}},
+  "tail": 0.25,
+  "music": {"bpm": 92, "beatsPerChord": 8, "pulse": 0.4, "bedGain": 0.55, "chords": [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]]},
+  "shots": [
+    {"id": "titre", "url": "/video.html?scene=card&kind=title&title=Les%20gens%20du%20monde&chip=NOUVEAU&sub=Dans%20Babi%20Life", "duration": 3.4, "voice": "Nouveau dans Babi Life : les gens du monde !", "caption": false, "badge": false, "fadeIn": 0.3, "wait": 3000, "sfx": [{"at": 0.6, "kind": "whoosh"}]},
+    {"id": "teints", "url": "/video.html?scene=teints", "voice": "*Vingt-deux* nouveaux teints de peau, pour toute la planète.", "duration": 4.5},
+    {"id": "coiffures", "url": "/video.html?scene=coiffures", "voice": "Des coiffures du monde entier, dans toutes les *couleurs*.", "duration": 4.5},
+    {"id": "voiles", "url": "/video.html?scene=coiffures&only=hijab,turban&chip=0", "voice": "Le *hijab*, le *turban sikh*…", "duration": 2.6},
+    {"id": "visages", "url": "/video.html?scene=visages", "voice": "Des yeux, des nez, des lèvres et des sourcils *variés*.", "duration": 4.1},
+    {"id": "foule1", "url": "/video.html?scene=foule&cities=tokyo,paris,new-york", "voice": "Dans la rue, chaque pays a ses visages : *Tokyo*, *Paris*, *New York*…", "duration": 4.8, "badge": false},
+    {"id": "foule2", "url": "/video.html?scene=foule&cities=mumbai,dubai,dakar", "voice": "…*Mumbai*, *Dubaï*, *Dakar* !", "duration": 4.2, "badge": false},
+    {"id": "creer", "url": "/video.html?scene=creer", "voice": "Et dans le créateur, ton Sim *te ressemble* vraiment.", "duration": 5.6, "wait": 10000, "badge": false, "actions": [{"at": 0.4, "click": "Suivant"}, {"at": 1.6, "click": "Suivant"}, {"at": 2.6, "click": "Suivant"}, {"at": 3.6, "click": "Hijab"}]},
+    {"id": "fin", "url": "/video.html?scene=card&kind=end&line=Viens%20comme%20tu%20es%20!&url=lifeinbabi.com", "duration": 3.2, "voice": "Babi Life. Viens comme tu es !", "caption": false, "badge": false, "fadeOut": 0.5, "wait": 3000}
+  ]
+}

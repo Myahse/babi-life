@@ -1,0 +1,26 @@
+{
+  "name": "babi-life-tour-du-monde",
+  "title": "Le tour du monde",
+  "badge": "NOUVEAU · LE MONDE",
+  "fps": 30,
+  "formats": ["vertical", "landscape"],
+  "voice": {"id": "KSyQzmsYhFbuOhqj1Xxv", "name": "Lea - UGC creator", "model": "eleven_multilingual_v2", "settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "speed": 1.1}},
+  "tail": 0.2,
+  "music": {"bpm": 104, "beatsPerChord": 8, "pulse": 0.5, "bedGain": 0.55, "chords": [[57, 64, 69, 72], [53, 60, 65, 69], [55, 62, 67, 71], [52, 59, 64, 67]]},
+  "shots": [
+    {"id": "titre", "url": "/video.html?scene=card&kind=title&title=Le%20tour%20du%20monde&chip=NOUVEAU&sub=Dans%20Babi%20Life", "duration": 3.3, "voice": "Nouveau dans Babi Life : le tour du monde !", "caption": false, "badge": false, "fadeIn": 0.3, "wait": 3000, "sfx": [{"at": 0.6, "kind": "whoosh"}]},
+    {"id": "plateau", "url": "/video.html?scene=plateau&cam=-170,25,250,-90,85,0;150,30,250,90,95,0", "voice": "On part d'*Abidjan*, au cœur du *Plateau*…", "warmup": 0.3, "duration": 3.3},
+    {"id": "decollage", "url": "/video.html?scene=decollage&t=36,47", "voice": "…et l'avion d'*Air Lagune* décolle !", "duration": 3.4, "sfx": [{"at": 0.1, "kind": "rumble", "d": 3.5, "gain": 0.6}]},
+    {"id": "carte", "url": "/video.html?scene=carte", "voice": "Des lignes vers le monde entier.", "duration": 3.6, "push": [1, 1.08]},
+    {"id": "afrique", "url": "/video.html?scene=lm&ids=ouaga-monument-heros,dakar-renaissance,gizeh-kheops", "voice": "*Ouagadougou*, *Dakar*, *Le Caire*…", "duration": 4.2, "badge": false, "wait": 9000, "sfx": [{"at": 0, "kind": "whoosh", "gain": 0.4}]},
+    {"id": "ameriques", "url": "/video.html?scene=lm&ids=nyc-empire-state,mtl-oratoire,rio-cristo", "voice": "*New York*, *Montréal*, *Rio*…", "duration": 4.2, "badge": false, "wait": 9000, "sfx": [{"at": 0, "kind": "whoosh", "gain": 0.4}]},
+    {"id": "europe", "url": "/video.html?scene=lm&ids=paris-tour-eiffel,ldn-big-ben,rome-colisee", "voice": "*Paris*, *Londres*, *Rome*…", "duration": 4.2, "badge": false, "wait": 9000, "sfx": [{"at": 0, "kind": "whoosh", "gain": 0.4}]},
+    {"id": "loin", "url": "/video.html?scene=lm&ids=dxb-burj-khalifa,tokyo-sensoji,syd-opera", "voice": "*Dubaï*, *Tokyo*, et jusqu'à *Sydney* !", "duration": 4.2, "badge": false, "wait": 9000, "sfx": [{"at": 0, "kind": "whoosh", "gain": 0.4}]},
+    {"id": "aeroports", "url": "/video.html?scene=aeroports&ids=new-york,sao-paulo,madrid", "voice": "Chaque aéroport parle la *langue du pays*…", "duration": 4.2, "badge": false},
+    {"id": "hall", "url": "/video.html?scene=hall&city=sao-paulo", "voice": "…jusqu'au tableau des départs.", "duration": 2.8, "push": [1, 1.1], "wait": 9000},
+    {"id": "velora", "url": "/video.html?scene=train&kind=velora&t=-60,170&cam=40,4,34,0,7,-30;34,5,32,-20,9,-40", "voice": "En Europe, on file en *Velora*…", "badge": false, "sfx": [{"at": 0.3, "kind": "whoosh", "d": 2, "gain": 0.7}], "duration": 2.8},
+    {"id": "lumio", "url": "/video.html?scene=train&kind=lumio&t=-60,170&cam=40,4,34,0,7,-30;34,5,32,-20,9,-40", "voice": "…en Asie, en *Lumio* !", "badge": false, "sfx": [{"at": 0.3, "kind": "whoosh", "d": 2, "gain": 0.7}], "duration": 2.6},
+    {"id": "retour", "url": "/video.html?scene=plateau&dusk=1&chip=0&cam=160,30,250,90,95,0;-150,40,260,-60,90,0", "voice": "Et le soir, retour à la maison.", "warmup": 0.3, "duration": 3.2},
+    {"id": "fin", "url": "/video.html?scene=card&kind=end&line=Le%20monde%20t'attend%20!&url=lifeinbabi.com", "duration": 3.2, "voice": "Babi Life. Le monde t'attend !", "caption": false, "badge": false, "fadeOut": 0.5, "wait": 3000}
+  ]
+}
