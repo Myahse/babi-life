@@ -1,0 +1,24 @@
+{
+  "name": "babi-life-astronaute",
+  "title": "Devenir astronaute",
+  "badge": "NOUVEAU · ASTRONAUTE",
+  "fps": 30,
+  "formats": ["vertical", "landscape"],
+  "voice": { "id": "Vza9yt3uSx3RXnRx6YfI", "name": "Fatou", "model": "eleven_multilingual_v2", "settings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "speed": 1.1 } },
+  "tail": 0.25,
+  "music": { "bpm": 100, "beatsPerChord": 8, "pulse": 0.45, "bedGain": 0.55, "chords": [[57, 64, 69, 72], [53, 60, 65, 69], [55, 62, 67, 71], [52, 59, 64, 67]] },
+  "shots": [
+    { "id": "titre", "url": "/video.html?scene=card&kind=title&title=Devenir%20astronaute&chip=NOUVEAU&sub=Dans%20Babi%20Life", "duration": 2.4, "voice": "Nouveau dans Babi Life : deviens astronaute !", "caption": false, "badge": false, "fadeIn": 0.3, "wait": 3000, "sfx": [{ "at": 0.6, "kind": "whoosh" }] },
+    { "id": "centre", "url": "/video.html?scene=centre&cam=16,10,18,0,1,-1;9,5.5,11,-1,1.2,-1", "voice": "À *Sassandra*, le centre *Astrélia* forme les astronautes.", "wait": 8000, "warmup": 0.3 },
+    { "id": "concours", "url": "/video.html?scene=jeu&g=ecrit", "speed": 1.5, "voice": "D'abord, le *concours* : physique, maths, anglais.", "wait": 8000 },
+    { "id": "centrifugeuse", "url": "/video.html?scene=jeu&g=centrifugeuse", "speed": 2, "voice": "La *centrifugeuse* : garde les G dans le vert !", "wait": 8000 },
+    { "id": "piscine", "url": "/video.html?scene=jeu&g=piscine", "speed": 2.2, "voice": "En *piscine*, on flotte entre deux eaux.", "wait": 8000 },
+    { "id": "parabolique", "url": "/video.html?scene=jeu&g=parabolique", "speed": 1.5, "warmup": 2, "voice": "En *vol parabolique*, on gobe l'eau en apesanteur !", "wait": 8000 },
+    { "id": "survie", "url": "/video.html?scene=jeu&g=survie", "duration": 4.2, "voice": "*Survie en mer* : gilet, radeau… le bateau arrive !", "wait": 8000, "sfx": [{ "at": 0.5, "kind": "splash", "gain": 0.5 }] },
+    { "id": "brevet", "url": "/video.html?scene=brevet", "duration": 3.6, "voice": "Et voilà ton *Brevet d'astronaute*, dans tes Papiers !", "wait": 8000 },
+    { "id": "compte", "url": "/video.html?scene=pad&hud=1&t=-6.2,-0.2&cam=40,5,70,0,20,0;34,4,62,0,24,0", "voice": "Première *mission* : compte à rebours…", "badge": false },
+    { "id": "decollage", "url": "/video.html?scene=pad&hud=1&t=-0.4,11&ease=in&cam=70,5,125,0,22,0;70,8,135,0,90,0", "voice": "Allumage… *décollage* !", "duration": 3.2, "badge": false, "sfx": [{ "at": 0.2, "kind": "rumble", "d": 7 }] },
+    { "id": "montee", "url": "/video.html?scene=launch&t=102,205", "voice": "Cap sur la *Station Akwaba* !", "duration": 2.8, "badge": false, "wait": 7000 },
+    { "id": "fin", "url": "/video.html?scene=card&kind=end&line=Deviens%20astronaute%20!&url=lifeinbabi.com", "duration": 3.2, "voice": "Babi Life. Deviens astronaute !", "caption": false, "badge": false, "fadeOut": 0.5, "wait": 3000 }
+  ]
+}

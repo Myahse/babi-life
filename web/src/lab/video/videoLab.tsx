@@ -4,6 +4,7 @@ import { q } from './shot'
 import { EspaceShot } from './espace'
 import { Card } from './cards'
 import { FermeShot } from './ferme'
+import { ASTRO, AstroShot } from './astro'
 
 // The videos' lab (video.html?scene=…): one shot of a promo film per page, the game's own scenes staged on the
 // shot's clock (shot.ts). The films' scripts are web/scripts/video/films/*.json; the README there says how to film.
@@ -16,6 +17,7 @@ function Lab() {
   if (scene === 'card') return <Card />
   if (SPACE.includes(scene)) return <EspaceShot scene={scene} />
   if (scene.startsWith('ferme-')) return <FermeShot scene={scene} />
+  if (ASTRO.includes(scene)) return <AstroShot scene={scene} />
   return <div className="grid h-full place-items-center text-white">Scène inconnue : {scene}</div>
 }
 

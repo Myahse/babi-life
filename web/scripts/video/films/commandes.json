@@ -1,0 +1,21 @@
+{
+  "name": "babi-life-commandes",
+  "title": "Six jeux aux commandes",
+  "badge": "NOUVEAU · AUX COMMANDES",
+  "fps": 30,
+  "formats": ["vertical", "landscape"],
+  "voice": { "id": "Vza9yt3uSx3RXnRx6YfI", "name": "Fatou", "model": "eleven_multilingual_v2", "settings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "speed": 1.1 } },
+  "tail": 0.25,
+  "music": { "bpm": 108, "beatsPerChord": 8, "pulse": 0.5, "bedGain": 0.55, "chords": [[50, 57, 62, 66], [55, 62, 67, 71], [57, 64, 69, 73], [52, 59, 64, 67]] },
+  "shots": [
+    { "id": "titre", "url": "/video.html?scene=card&kind=title&title=Aux%20commandes&chip=6%20JEUX&sub=Dans%20Babi%20Life", "duration": 2.4, "voice": "Nouveau dans Babi Life : six jeux aux commandes !", "caption": false, "badge": false, "fadeIn": 0.3, "wait": 3000, "sfx": [{ "at": 0.6, "kind": "whoosh" }] },
+    { "id": "amarrage", "url": "/video.html?scene=cmd&g=amarrage", "speed": 7, "duration": 6.2, "voice": "Pilote la *Pirogue* jusqu'à la station : amarrage au centimètre !", "badge": false, "wait": 8000 },
+    { "id": "alunissage", "url": "/video.html?scene=cmd&g=alunissage", "speed": 7, "duration": 5.6, "voice": "Pose-toi tout en douceur sur la *Lune*.", "badge": false, "wait": 8000 },
+    { "id": "margouillat", "url": "/video.html?scene=cmd&g=margouillat", "speed": 3.5, "duration": 6.2, "voice": "Fonce en *Margouillat* jusqu'à la balise… et ça vole !", "badge": false, "wait": 8000 },
+    { "id": "serre", "url": "/video.html?scene=cmd&g=serre", "warmup": 0.1, "duration": 5.6, "voice": "Sur *Mars*, partage l'eau et la lumière de la serre.", "badge": false, "wait": 8000 },
+    { "id": "reparation", "url": "/video.html?scene=cmd&g=reparation", "speed": 2, "warmup": 0.1, "duration": 6.6, "voice": "Sors *réparer* le panneau solaire, boulon après boulon.", "badge": false, "wait": 8000 },
+    { "id": "goNoGo", "url": "/video.html?scene=cmd&g=controle", "speed": 2, "warmup": 0.1, "duration": 3.4, "voice": "En salle de contrôle : *go*… ou *no go* ?", "badge": false, "wait": 8000 },
+    { "id": "top", "url": "/video.html?scene=cmd&g=controle", "speed": 3, "warmup": 3, "duration": 6.4, "voice": "Décollage ! Annonce chaque séparation… *top* !", "badge": false, "wait": 8000 },
+    { "id": "fin", "url": "/video.html?scene=card&kind=end&line=%C3%80%20toi%20les%20commandes%20!&url=lifeinbabi.com", "duration": 3.2, "voice": "Babi Life. À toi les commandes !", "caption": false, "badge": false, "fadeOut": 0.5, "wait": 3000 }
+  ]
+}
