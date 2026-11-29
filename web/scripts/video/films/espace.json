@@ -4,10 +4,11 @@
   "badge": "NOUVEAU · L'ESPACE",
   "fps": 30,
   "formats": ["vertical", "landscape"],
-  "voice": { "id": "Vza9yt3uSx3RXnRx6YfI", "name": "Fatou", "model": "eleven_multilingual_v2", "settings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "speed": 1.05 } },
+  "voice": { "id": "Vza9yt3uSx3RXnRx6YfI", "name": "Fatou", "model": "eleven_multilingual_v2", "settings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "speed": 1.1 } },
+  "tail": 0.25,
   "music": { "bpm": 96, "beatsPerChord": 8, "pulse": 0.4, "bedGain": 0.55 },
   "shots": [
-    { "id": "titre", "url": "/video.html?scene=card&kind=title&title=L'espace&chip=NOUVEAU&sub=Dans%20Babi%20Life", "duration": 2.8, "voice": "Nouveau dans Babi Life : l'espace !", "caption": false, "badge": false, "fadeIn": 0.3, "wait": 3000, "sfx": [{ "at": 0.6, "kind": "whoosh" }] },
+    { "id": "titre", "url": "/video.html?scene=card&kind=title&title=L'espace&chip=NOUVEAU&sub=Dans%20Babi%20Life", "duration": 2.4, "voice": "Nouveau dans Babi Life : l'espace !", "caption": false, "badge": false, "fadeIn": 0.3, "wait": 3000, "sfx": [{ "at": 0.6, "kind": "whoosh" }] },
     { "id": "aube", "url": "/video.html?scene=pad&t=-90,-12&cam=150,40,150,0,30,0;90,22,120,0,36,0", "voice": "À *Sassandra*, le jour se lève. La *Calao* attend sur son pas de tir.", "warmup": 0.3 },
     { "id": "compte", "url": "/video.html?scene=pad&hud=1&t=-6.2,-0.2&cam=40,5,70,0,20,0;34,4,62,0,24,0", "voice": "Compte à rebours… tout le monde retient son souffle.", "badge": false },
     { "id": "decollage", "url": "/video.html?scene=pad&hud=1&t=-0.4,11&ease=in&cam=70,5,125,0,22,0;70,8,135,0,90,0", "voice": "Allumage… *décollage* !", "duration": 3.4, "badge": false, "sfx": [{ "at": 0.2, "kind": "rumble", "d": 7 }] },

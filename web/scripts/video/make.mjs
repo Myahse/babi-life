@@ -28,8 +28,8 @@ const WEB = path.resolve(HERE, '../..')
 const FORMATS = {
   // TikTok, Reels, Shorts: a phone's screen (360 × 640 CSS pixels) at 3×; the 3D at 1.5× (then scaled up).
   vertical: { name: 'vertical', w: 1080, h: 1920, viewport: [360, 640], dsf: 3, gl: 1.5, suffix: '1080x1920' },
-  // YouTube, the site: a landscape screen 640 × 360 at 3×.
-  landscape: { name: 'landscape', w: 1920, h: 1080, viewport: [640, 360], dsf: 3, gl: 1.5, landscape: true, suffix: '1920x1080' },
+  // YouTube, the site: a landscape screen 960 × 540 at 2× (room for the game's cards over the 3D); the 3D at 1×.
+  landscape: { name: 'landscape', w: 1920, h: 1080, viewport: [960, 540], dsf: 2, gl: 1, landscape: true, suffix: '1920x1080' },
 }
 
 const argv = process.argv.slice(2)
@@ -74,7 +74,7 @@ for (const [i, s] of shots.entries()) {
     s.voiceLength = duration(s.clip)
   }
   // Long enough for its line, and a breath after it.
-  s.duration = Math.max(s.duration ?? 0, s.voiceLength ? s.voiceAt + s.voiceLength + (s.tail ?? 0.35) : 0, 0.5)
+  s.duration = Math.max(s.duration ?? 0, s.voiceLength ? s.voiceAt + s.voiceLength + (s.tail ?? film.tail ?? 0.35) : 0, 0.5)
 }
 let t = 0
 for (const s of shots) (s.start = t), (t += Math.round(s.duration * fps) / fps)
