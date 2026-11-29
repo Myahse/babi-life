@@ -25,7 +25,11 @@ anywhere). `node scripts/video/make.mjs --voices` lists the account's French voi
 
 Out: `<out>/<name>-1080x1920.mp4` (30 fps, H.264 + AAC), `<out>/<name>-1920x1080.mp4`, `<out>/<name>-planche.png`
 (one image per shot). Work files in `<out>/.work/<name>/` (`plan.json`: each shot's start, length, line), the
-voice clips cached in `<out>/.cache/voix/`. A shot unchanged since the last run is not filmed again. About
+voice clips cached in `<out>/.cache/voix/`. A shot unchanged since the last run is not filmed again. What a
+shot's images depend on is what is drawn (its page, its caption, its length to the millisecond, the filming code),
+not the voice: a new voice whose lines still fit their shots (each shot's `duration` set to its length so far,
+from `plan.json`) only makes the sound again. `--adopt` marks the segments already in `.work` as filmed from the
+script as it is (when they have its number of images), films nothing and makes nothing. About
 4 images a second: a 50 s film is ~6 minutes per format with two jobs.
 
 Look before filming (stills at chosen seconds of a shot, same clock):
@@ -42,7 +46,7 @@ node scripts/video/peek.mjs "/video.html?scene=launch&t=100,200" --dur 4 --at 0,
   "badge": "NOUVEAU · L'ESPACE",        // the chip top left (the game's mark in it)
   "fps": 30,
   "formats": ["vertical", "landscape"],
-  "voice": { "id": "Vza9yt3uSx3RXnRx6YfI", "model": "eleven_multilingual_v2", "settings": { "speed": 1.1 } },
+  "voice": { "id": "KSyQzmsYhFbuOhqj1Xxv", "model": "eleven_multilingual_v2", "settings": { "speed": 1.1 } },
   "tail": 0.25,                          // seconds kept after each line
   "music": { "bpm": 96, "pulse": 0.4, "bedGain": 0.55, "chords": [[57, 64, 69, 72], [53, 60, 65, 69]] },
   "game": null,                          // or a local API to film the real game (below)

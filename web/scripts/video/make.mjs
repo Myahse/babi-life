@@ -4,7 +4,7 @@
 // How to write a script and every option: README.md next to this file.
 //
 //   node scripts/video/make.mjs scripts/video/films/espace.json --out /tmp/claude-0/land/videos
-//        [--formats vertical,landscape] [--only id1,id2] [--jobs 2] [--no-voice] [--base http://127.0.0.1:5173]
+//        [--formats vertical,landscape] [--only id1,id2] [--jobs 2] [--no-voice] [--adopt] [--base http://127.0.0.1:5173]
 //   node scripts/video/make.mjs --voices          the account's French voices
 
 import { spawn, spawnSync, execFileSync } from 'node:child_process'
@@ -86,7 +86,7 @@ log(`${name} : ${shots.length} plans, ${total.toFixed(1)} s`)
 
 let base = opt('base', film.base)
 let vite
-if (!base) {
+if (!base && !flag('adopt')) {
   const port = 5790 + Math.floor(Math.random() * 150)
   vite = spawn('npx', ['vite', '--port', String(port), '--strictPort', '--host', '127.0.0.1'], { cwd: WEB, stdio: 'ignore', env: { ...process.env, ...(film.game?.api ? { VITE_API_URL: film.game.api } : {}) } })
   process.on('exit', () => vite.kill())
@@ -101,7 +101,7 @@ if (!base) {
 
 /* ---------- 3. A player, for the shots filmed in the game itself (film.game) ---------- */
 
-const session = film.game ? await gameSession(film.game) : null
+const session = film.game && !flag('adopt') ? await gameSession(film.game) : null
 
 async function gameSession(g) {
   const post = async (p, body, tok, headers = {}) => {
@@ -136,16 +136,30 @@ const mark = (() => {
 })()
 
 const segment = (fmt, s, i) => path.join(work, fmt.name, `${String(i + 1).padStart(2, '0')}-${s.id}.mp4`)
+// What a segment's images depend on: the shot as filmed (the caption drawn from its line, its length to the
+// millisecond) and the filming code, not the voice saying it (the clip, its length, when it starts, the effects):
+// a new voice whose lines still fit their shots films nothing again.
+const engine = crypto.createHash('sha1').update(['capture.mjs', 'clock.mjs'].map((f) => fs.readFileSync(path.join(HERE, f), 'utf8')).join('\n')).digest('hex')
+const filmed = ({ clip, voiceLength, voiceAt, start, sfx, tail, voice, ...shot }) => ({ ...shot, caption: shot.caption === false ? false : (shot.caption ?? voice ?? ''), duration: +shot.duration.toFixed(3) })
+const frameCount = (file) => Number(execFileSync(FFMPEG.replace(/ffmpeg$/, 'ffprobe'), ['-v', 'error', '-count_packets', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', file]).toString().trim())
 const todo = []
+let adopted = 0
 for (const fmt of formats) {
   fs.mkdirSync(path.join(work, fmt.name), { recursive: true })
   shots.forEach((s, i) => {
     const shot = { ...s, ...(fmt.landscape ? (s.landscape ?? {}) : {}) }
     const file = segment(fmt, s, i)
-    const sum = crypto.createHash('sha1').update(JSON.stringify([shot, fps, fmt, film.badge, fs.statSync(path.join(HERE, 'capture.mjs')).mtimeMs])).digest('hex')
+    const sum = crypto.createHash('sha1').update(JSON.stringify([filmed(shot), fps, fmt, film.badge, engine])).digest('hex')
+    // --adopt: the segments already there taken as filmed from this script (when they have its number of images).
+    if (flag('adopt')) return fs.existsSync(file) && frameCount(file) === Math.max(1, Math.round(shot.duration * fps)) && (fs.writeFileSync(`${file}.sum`, sum), adopted++)
     const fresh = fs.existsSync(file) && fs.existsSync(`${file}.sum`) && fs.readFileSync(`${file}.sum`, 'utf8') === sum
     if (only?.length ? only.includes(s.id) : !fresh || flag('all')) todo.push({ shot, fmt, file, sum })
   })
+}
+if (flag('adopt')) {
+  log(`${adopted} plan(s) adopté(s) sur ${shots.length * formats.length}`)
+  vite?.kill()
+  process.exit(0)
 }
 log(`${todo.length} plan(s) à filmer`)
 const browser = todo.length ? await launchBrowser() : null

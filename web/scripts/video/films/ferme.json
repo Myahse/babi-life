@@ -4,7 +4,7 @@
   "badge": "NOUVEAU · TA FERME",
   "fps": 30,
   "formats": ["vertical", "landscape"],
-  "voice": { "id": "Vza9yt3uSx3RXnRx6YfI", "name": "Fatou", "model": "eleven_multilingual_v2", "settings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "speed": 1.1 } },
+  "voice": { "id": "KSyQzmsYhFbuOhqj1Xxv", "name": "Lea - UGC creator", "model": "eleven_multilingual_v2", "settings": { "stability": 0.4, "similarity_boost": 0.8, "style": 0.4, "speed": 1.05 } },
   "tail": 0.25,
   "music": { "bpm": 92, "beatsPerChord": 8, "pulse": 0.35, "bedGain": 0.55, "chords": [[60, 64, 67, 72], [57, 60, 64, 69], [53, 60, 65, 69], [55, 62, 67, 71]] },
   "shots": [
