@@ -86,6 +86,11 @@ scenes whose camera is the lab's. Scenes so far:
   `dock` (the « amarrage » game flown by an autopilot, `&z=`), `space&city=…&commune=…&kind=…&doing=…&storm=1`
   (the station, the cupola, the Moon base and the Margouillat, Mars and its storm).
 
+- Farm (`ferme.tsx`, film `ferme.json`): `ferme-champ` (a village plot, FermeLandmark: `&id=`, the Sim's field `&stage=&crop=&g=a,b`
+  growing over the shot, `&act=` the work row by row `&rows=a,b`, the Sim in the act's pose with its tool, `&at=` or `&path=`,
+  `&lead=boeufs:4` the herd led, `&sky=aube|jour|pluie`), `ferme-appli` (the « Ferme » app on `fermeVue.json`, dumped from the
+  server's `fermeView`; `&scroll=a,b&to=Le grenier`, a sale tapped answered there), `ferme-semis` (the sowing game, autopilot).
+
 A new film's scenes: a new file next to `espace.tsx`, its scenes added in `videoLab.tsx`.
 
 ### Filming the real game (`"game"`)
