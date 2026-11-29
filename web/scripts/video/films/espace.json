@@ -1,0 +1,27 @@
+{
+  "name": "babi-life-espace",
+  "title": "L'espace",
+  "badge": "NOUVEAU · L'ESPACE",
+  "fps": 30,
+  "formats": ["vertical", "landscape"],
+  "voice": { "id": "Vza9yt3uSx3RXnRx6YfI", "name": "Fatou", "model": "eleven_multilingual_v2", "settings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "speed": 1.05 } },
+  "music": { "bpm": 96, "beatsPerChord": 8, "pulse": 0.4, "bedGain": 0.55 },
+  "shots": [
+    { "id": "titre", "url": "/video.html?scene=card&kind=title&title=L'espace&chip=NOUVEAU&sub=Dans%20Babi%20Life", "duration": 2.8, "voice": "Nouveau dans Babi Life : l'espace !", "caption": false, "badge": false, "fadeIn": 0.3, "wait": 3000, "sfx": [{ "at": 0.6, "kind": "whoosh" }] },
+    { "id": "aube", "url": "/video.html?scene=pad&t=-90,-12&cam=150,40,150,0,30,0;90,22,120,0,36,0", "voice": "À *Sassandra*, le jour se lève. La *Calao* attend sur son pas de tir.", "warmup": 0.3 },
+    { "id": "compte", "url": "/video.html?scene=pad&hud=1&t=-6.2,-0.2&cam=40,5,70,0,20,0;34,4,62,0,24,0", "voice": "Compte à rebours… tout le monde retient son souffle.", "badge": false },
+    { "id": "decollage", "url": "/video.html?scene=pad&hud=1&t=-0.4,11&ease=in&cam=70,5,125,0,22,0;70,8,135,0,90,0", "voice": "Allumage… *décollage* !", "duration": 3.4, "badge": false, "sfx": [{ "at": 0.2, "kind": "rumble", "d": 7 }] },
+    { "id": "montee", "url": "/video.html?scene=launch&t=102,205", "voice": "Les boosters se détachent, puis le premier étage.", "badge": false, "wait": 7000 },
+    { "id": "orbite", "url": "/video.html?scene=launch&t=330,446", "voice": "Le ciel devient noir… et voilà la *Terre*, toute ronde.", "badge": false, "wait": 7000 },
+    { "id": "amarrage", "url": "/video.html?scene=dock&z=30&cam=-18,7,30,0,0,0;-15,5,15,0,0,-4", "speed": 5, "voice": "Amarrage tout en douceur à la *Station Akwaba*." },
+    { "id": "apesanteur", "url": "/video.html?scene=space&city=station-akwaba&commune=akwaba-noeud", "voice": "À bord, on flotte en *apesanteur* !", "warmup": 1 },
+    { "id": "coupole", "url": "/video.html?scene=space&city=station-akwaba&commune=akwaba-coupole&kind=espace-coupole", "epoch": "2026-12-03T02:00:40Z", "push": [1, 1.12], "voice": "Depuis la coupole : l'Afrique la nuit, et les lumières d'*Abidjan*.", "warmup": 1 },
+    { "id": "lune", "url": "/video.html?scene=space&city=lune&commune=lune-base&kind=espace-lune&doing=lune-lever-terre", "push": [1, 1.15], "voice": "Sur la *Lune*, la Terre se lève à l'horizon…", "warmup": 1.5 },
+    { "id": "margouillat", "url": "/video.html?scene=space&city=lune&commune=lune-base&kind=espace-rover&doing=lune-margouillat", "voice": "…et on file en *Margouillat* au bord du cratère.", "warmup": 1.5 },
+    { "id": "mars", "url": "/video.html?scene=space&city=mars&commune=mars-colonie&doing=mars-marcher", "voice": "Sur *Mars*, la colonie Harmattan…", "warmup": 1.5 },
+    { "id": "tempete", "url": "/video.html?scene=space&city=mars&commune=mars-colonie&doing=mars-marcher&storm=1", "push": [1.05, 1], "voice": "…tient bon sous la *tempête de poussière*.", "warmup": 1.5, "sfx": [{ "at": 0, "kind": "whoosh", "d": 2.5, "gain": 0.6 }] },
+    { "id": "parachutes", "url": "/video.html?scene=retour&t=262,330", "voice": "Retour sur Terre, sous trois grands *parachutes*…", "badge": false },
+    { "id": "amerrissage", "url": "/video.html?scene=retour&t=460,480", "voice": "…et plouf ! Amerrissage au large de Sassandra.", "badge": false, "sfx": [{ "share": 0.4, "kind": "splash" }] },
+    { "id": "fin", "url": "/video.html?scene=card&kind=end&line=L'espace%20t'attend%20!&url=lifeinbabi.com", "duration": 3.2, "voice": "Babi Life. L'espace t'attend !", "caption": false, "badge": false, "fadeOut": 0.5, "wait": 3000 }
+  ]
+}

@@ -241,3 +241,6 @@ export function Amarrage({ send, onClose }: GameProps) {
     </Frame>
   )
 }
+
+/** The scene alone (the videos' lab, src/lab/video: the docking flown by an autopilot). */
+export { Scene as AmarrageScene, fresh as amarrageStart, type Live as AmarrageLive }
