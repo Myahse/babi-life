@@ -1,0 +1,30 @@
+{
+  "name": "babi-life-ferme",
+  "title": "Ta ferme",
+  "badge": "NOUVEAU · TA FERME",
+  "fps": 30,
+  "formats": ["vertical", "landscape"],
+  "voice": { "id": "Vza9yt3uSx3RXnRx6YfI", "name": "Fatou", "model": "eleven_multilingual_v2", "settings": { "stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "speed": 1.1 } },
+  "tail": 0.25,
+  "music": { "bpm": 92, "beatsPerChord": 8, "pulse": 0.35, "bedGain": 0.55, "chords": [[60, 64, 67, 72], [57, 60, 64, 69], [53, 60, 65, 69], [55, 62, 67, 71]] },
+  "shots": [
+    { "id": "titre", "url": "/video.html?scene=card&kind=title&title=Ta%20ferme&chip=NOUVEAU&sub=Dans%20Babi%20Life", "duration": 2.4, "voice": "Nouveau dans Babi Life : ta ferme !", "caption": false, "badge": false, "fadeIn": 0.3, "wait": 3000, "sfx": [{ "at": 0.6, "kind": "whoosh" }] },
+    { "id": "aube", "url": "/video.html?scene=ferme-champ&stage=friche&sky=aube&cam=12,10,18,-4,1,-4;2,5,11,-7,1,-3", "voice": "À *Gonaté*, près de Daloa, le jour se lève sur ta parcelle.", "wait": 7000 },
+    { "id": "machette", "url": "/video.html?scene=ferme-champ&stage=friche&act=defricher&rows=0.1,0.55&sky=aube&cam=0,2.6,5,-5,1,-1;-3.5,2.4,4.5,-8,1,-1.5", "voice": "On défriche à la *machette*…", "badge": false, "wait": 7000 },
+    { "id": "daba", "url": "/video.html?scene=ferme-champ&stage=defriche&act=labourer&rows=0.15,0.55&cam=-1,2.4,4,-5,0.8,-1;-3.5,2.6,4,-8,0.8,-2", "voice": "…on retourne la terre à la *daba*…", "badge": false, "wait": 7000 },
+    { "id": "semer", "url": "/video.html?scene=ferme-champ&stage=laboure&act=semer&crop=mais&rows=0.2,0.65&cam=-2,2.4,3.5,-5,0.6,-1;-5,2.2,3.5,-9,0.6,-2", "voice": "…et on sème le maïs, bien en ligne.", "badge": false, "wait": 7000 },
+    { "id": "semis", "url": "/video.html?scene=ferme-semis", "voice": "Dans l'appli, un mini-jeu : une graine à chaque *poquet* !", "badge": false, "wait": 5000, "warmup": 0.2 },
+    { "id": "pousse", "url": "/video.html?scene=ferme-champ&stage=pousse&crop=mais&g=0.3,4.2&cam=0,5,6.5,-7,0.5,-3;-2,3.6,5,-7,1,-3", "voice": "Jour après jour, le maïs *pousse*…", "wait": 7000 },
+    { "id": "pluie", "url": "/video.html?scene=ferme-champ&stage=pousse&crop=igname&g=1,3.6&sky=pluie&cam=1,4,7,-7,0.5,-3;-1,3.5,6,-7,1,-3", "voice": "…et la *pluie* fait le reste.", "wait": 7000, "sfx": [{ "at": 0, "kind": "whoosh", "d": 2.5, "gain": 0.4 }] },
+    { "id": "cacao", "url": "/video.html?scene=ferme-champ&stage=mur&crop=cacao&act=recolter&rows=0.1,0.4&at=-6.4,0.5,3.5&cam=-3.2,1.7,4.6,-6.6,1.3,-0.6;-4,1.5,3.8,-6.6,1.3,-0.6", "voice": "Vient la récolte : les cabosses de *cacao*…", "wait": 7000 },
+    { "id": "ignames", "url": "/video.html?scene=ferme-champ&stage=mur&crop=igname&act=recolter&rows=0.2,0.45&cam=-1,2.4,4,-5,0.8,-1.5;-2.6,2.3,4,-7,0.8,-1.5", "voice": "…les *ignames*…", "badge": false, "wait": 7000 },
+    { "id": "bananes", "url": "/video.html?scene=ferme-champ&stage=mur&crop=banane&act=recolter&rows=0.2,0.45&cam=-1,2.6,4,-5,1.4,-1.5;-2.6,2.6,4,-7,1.4,-1.5", "voice": "…et les régimes de *banane plantain*.", "badge": false, "wait": 7000 },
+    { "id": "claie", "url": "/video.html?scene=ferme-champ&stage=mur&crop=cacao&act=transformer&drying=feves-sechees&at=-14.5,-12,-1.57&cam=-10,3,-6,-15.5,0.6,-12;-11,2.6,-8,-15.5,0.6,-12", "voice": "Les fèves sèchent au soleil, sur la *claie*.", "wait": 7000 },
+    { "id": "oeufs", "url": "/video.html?scene=ferme-champ&stage=pousse&crop=mais&g=3,3&act=oeufs&kind=poules&at=-16.2,5.9,3.14&cam=-12,2.6,11,-15.5,0.4,5.5;-13,2.2,10,-16,0.4,5.5", "voice": "Au poulailler, on ramasse les *œufs*…", "wait": 7000 },
+    { "id": "traire", "url": "/video.html?scene=ferme-champ&stage=pousse&crop=mais&g=3,3&act=traire&kind=chevres&pens=poules&at=15.1,6.2,-1.57&cam=12.4,2.4,9.6,15,0.6,6.2;12.8,2.1,9.2,15,0.6,6.2", "voice": "…et on trait les chèvres.", "badge": false, "wait": 7000 },
+    { "id": "karakoro", "url": "/video.html?scene=ferme-champ&id=ferme-karakoro&stage=mur&crop=mil&pens=moutons&lead=boeufs:4&pose=walk&hold=baton&path=0,-4.5;0,0.5&cam=2.6,2.3,7.5,0,1.1,-2.5;1.8,2.1,6.4,0,1.1,-1.5", "voice": "Au nord, à *Karakoro* : le mil, le karité… et le troupeau à mener.", "wait": 7000 },
+    { "id": "appli", "url": "/video.html?scene=ferme-appli&scroll=0,260", "voice": "Tout se gère dans l'appli *Ferme*.", "wait": 5000 },
+    { "id": "cooperative", "url": "/video.html?scene=ferme-appli&scroll=500,0&to=Le%20grenier", "voice": "Et on vend à la *coopérative*, au juste prix.", "wait": 5000, "actions": [{ "at": 1.5, "click": "À la coopérative" }] },
+    { "id": "fin", "url": "/video.html?scene=card&kind=end&line=Ta%20ferme%20t'attend%20!&url=lifeinbabi.com", "duration": 3.2, "voice": "Babi Life. Ta ferme t'attend !", "caption": false, "badge": false, "fadeOut": 0.5, "wait": 3000 }
+  ]
+}

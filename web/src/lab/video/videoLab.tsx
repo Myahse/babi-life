@@ -3,6 +3,7 @@ import '../../index.css'
 import { q } from './shot'
 import { EspaceShot } from './espace'
 import { Card } from './cards'
+import { FermeShot } from './ferme'
 
 // The videos' lab (video.html?scene=…): one shot of a promo film per page, the game's own scenes staged on the
 // shot's clock (shot.ts). The films' scripts are web/scripts/video/films/*.json; the README there says how to film.
@@ -14,6 +15,7 @@ const SPACE = ['pad', 'launch', 'retour', 'descent', 'dock', 'space']
 function Lab() {
   if (scene === 'card') return <Card />
   if (SPACE.includes(scene)) return <EspaceShot scene={scene} />
+  if (scene.startsWith('ferme-')) return <FermeShot scene={scene} />
   return <div className="grid h-full place-items-center text-white">Scène inconnue : {scene}</div>
 }
 
