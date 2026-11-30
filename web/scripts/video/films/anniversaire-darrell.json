@@ -1,0 +1,137 @@
+{
+ "name": "babi-life-anniversaire-darrell",
+ "title": "Joyeux anniversaire Darrell",
+ "badge": "JOYEUX ANNIVERSAIRE",
+ "fps": 30,
+ "formats": [
+  "vertical",
+  "landscape"
+ ],
+ "voice": {
+  "id": "KSyQzmsYhFbuOhqj1Xxv",
+  "name": "Lea - UGC creator",
+  "model": "eleven_multilingual_v2",
+  "settings": {
+   "stability": 0.45,
+   "similarity_boost": 0.8,
+   "style": 0.35,
+   "speed": 1.1
+  }
+ },
+ "tail": 0.2,
+ "music": {
+  "bpm": 104,
+  "beatsPerChord": 8,
+  "pulse": 0.5,
+  "bedGain": 0.55,
+  "chords": [
+   [
+    57,
+    64,
+    69,
+    72
+   ],
+   [
+    53,
+    60,
+    65,
+    69
+   ],
+   [
+    55,
+    62,
+    67,
+    71
+   ],
+   [
+    52,
+    59,
+    64,
+    67
+   ]
+  ]
+ },
+ "shots": [
+  {
+   "id": "titre",
+   "url": "/video.html?scene=card&kind=title&title=Joyeux%20anniversaire%20Darrell%20!&chip=AUJOURD'HUI&sub=Toute%20l'%C3%A9quipe%20Babi%20Life%20%F0%9F%8E%82&party=1",
+   "duration": 4.0,
+   "voice": "Joyeux anniversaire Darrell !",
+   "caption": false,
+   "badge": false,
+   "fadeIn": 0.3,
+   "wait": 3000,
+   "sfx": [
+    {
+     "at": 0.6,
+     "kind": "whoosh"
+    }
+   ]
+  },
+  {
+   "id": "retour",
+   "url": "/video.html?scene=plateau&dusk=1&chip=0&cam=160,30,250,90,95,0;-150,40,260,-60,90,0&party=1",
+   "voice": "Ce soir, tout *Abidjan* brille pour *Darrell* ✨",
+   "warmup": 0.3,
+   "duration": 4.6
+  },
+  {
+   "id": "decollage",
+   "url": "/video.html?scene=decollage&t=36,47&party=1",
+   "voice": "Un avion rien que pour ta fête ✈️",
+   "duration": 4.2,
+   "sfx": [
+    {
+     "at": 0.1,
+     "kind": "rumble",
+     "d": 3.5,
+     "gain": 0.6
+    }
+   ]
+  },
+  {
+   "id": "fusee",
+   "url": "/video.html?scene=pad&hud=1&t=-0.4,11&ease=in&cam=70,5,125,0,22,0;70,8,135,0,90,0&party=1",
+   "voice": "Une fusée pour fêter ça 🚀",
+   "duration": 4.6,
+   "badge": false,
+   "sfx": [
+    {
+     "at": 0.2,
+     "kind": "rumble",
+     "d": 7
+    }
+   ]
+  },
+  {
+   "id": "loin",
+   "url": "/video.html?scene=lm&ids=dxb-burj-khalifa,tokyo-sensoji,syd-opera&party=1",
+   "voice": "Et le monde entier te souhaite une belle année 🌍",
+   "duration": 4.6,
+   "badge": false,
+   "wait": 9000,
+   "sfx": [
+    {
+     "at": 0,
+     "kind": "whoosh",
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "id": "fin",
+   "url": "/video.html?scene=card&kind=end&line=Joyeux%20anniversaire%20Darrell%20!%20%F0%9F%8E%89&url=lifeinbabi.com&party=1",
+   "duration": 5.6,
+   "voice": "Bonne fête !",
+   "caption": false,
+   "badge": false,
+   "wait": 3000,
+   "sfx": [
+    {
+     "at": 0.3,
+     "kind": "whoosh"
+    }
+   ]
+  }
+ ]
+}

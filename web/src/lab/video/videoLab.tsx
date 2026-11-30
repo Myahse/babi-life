@@ -6,6 +6,7 @@ import { Card } from './cards'
 import { FermeShot } from './ferme'
 import { ASTRO, AstroShot } from './astro'
 import { MONDE, MondeShot } from './monde'
+import { Party } from './party'
 
 // The videos' lab (video.html?scene=…): one shot of a promo film per page, the game's own scenes staged on the
 // shot's clock (shot.ts). The films' scripts are web/scripts/video/films/*.json; the README there says how to film.
@@ -15,6 +16,15 @@ const scene = q.get('scene') ?? 'pad'
 const SPACE = ['pad', 'launch', 'retour', 'descent', 'dock', 'space']
 
 function Lab() {
+  return (
+    <>
+      <Scene />
+      {q.get('party') === '1' && <Party />}
+    </>
+  )
+}
+
+function Scene() {
   if (scene === 'card') return <Card />
   if (SPACE.includes(scene)) return <EspaceShot scene={scene} />
   if (scene.startsWith('ferme-')) return <FermeShot scene={scene} />
