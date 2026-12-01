@@ -1494,6 +1494,8 @@ func (h *Handler) mutateWith(w http.ResponseWriter, r *http.Request, advance boo
 	// La famille jouable (famillejouable.go): only with le mode vie and its update open.
 	s.familleOn = s.lifeOn && familleJouableOpen(ctx)
 	s.voisinsOn = voisinsOpen(ctx)
+	// A Sim left in a place whose update was closed again is brought home (rescue.go).
+	s.rescueHidden(features.Default.HiddenPlaces(ctx))
 	// Real time passes first, so the action sees the real state.
 	var fresh []Event
 	if advance {
