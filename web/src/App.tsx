@@ -26,6 +26,8 @@ const Tester = lazy(() => import('./screens/Tester'))
 const Watch = lazy(() => import('./screens/Watch').then((m) => ({ default: m.Watch })))
 const DonPage = lazy(() => import('./screens/Don').then((m) => ({ default: m.Don })))
 const Profile = lazy(() => import('./screens/Profile').then((m) => ({ default: m.Profile })))
+// Awa, the live presenter for a projector (docs/awa.md): not linked from the game.
+const AwaPage = lazy(() => import('./screens/awa/Awa'))
 
 const Loading = () => <Splash />
 
@@ -117,6 +119,14 @@ export function App() {
     return (
       <Suspense fallback={<Loading />}>
         <DonPage />
+      </Suspense>
+    )
+
+  // Awa presents Babi Life to a room, live (screens/awa/Awa.tsx), open to everyone even before the game.
+  if (path === '/awa')
+    return (
+      <Suspense fallback={<Loading />}>
+        <AwaPage />
       </Suspense>
     )
 

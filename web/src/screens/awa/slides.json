@@ -1,0 +1,11 @@
+[
+  { "id": "titre", "fr": "Babi Life, le titre (le logo, lifeinbabi.com)", "en": "title" },
+  { "id": "abidjan", "fr": "Abidjan et la Côte d'Ivoire", "en": "Abidjan and Côte d'Ivoire" },
+  { "id": "monde", "fr": "Le monde entier : les villes, les avions, les monuments", "en": "the whole world" },
+  { "id": "espace", "fr": "L'espace : Astrélia, la Calao, la Station Akwaba, la Lune, Mars", "en": "space" },
+  { "id": "astronaute", "fr": "Devenir astronaute : le centre de Sassandra, les épreuves, le brevet", "en": "becoming an astronaut" },
+  { "id": "ferme", "fr": "La ferme : les parcelles, les cultures, les bêtes", "en": "farming and livestock" },
+  { "id": "gens", "fr": "Les gens du monde : teints, coiffures, hijab, turban, visages", "en": "people of the world" },
+  { "id": "metiers", "fr": "Les métiers, le Djai, le téléphone et ses applis", "en": "jobs, economy and phone apps" },
+  { "id": "jouer", "fr": "Comment jouer : lifeinbabi.com, l'appli Android", "en": "how to play" }
+]
