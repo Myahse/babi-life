@@ -235,6 +235,13 @@ func (p *Purse) Use(day int64, src Income) {
 	p.add(day, src, Tally{Times: 1})
 }
 
+// Unuse: a time counted today given back (a shift stopped before its end, the update « premiers-pas-clairs »).
+func (p *Purse) Unuse(day int64, src Income) {
+	if p.Got(day, src).Times > 0 {
+		p.add(day, src, Tally{Times: -1})
+	}
+}
+
 // Take: of `amount` from a source, what the account may still get today; counted.
 func (p *Purse) Take(day int64, src Income, amount int, pass bool) int {
 	got := min(max(amount, 0), p.Left(day, src, pass))

@@ -301,6 +301,8 @@ type Sim struct {
 	// life gives by itself to bring up to date (a job taken, a lot bought…).
 	papers    []paperIssue
 	paperSync bool
+	// funnel: the steps of the admin's « Nouveaux joueurs » reached (premiersPas.go), noted when saved.
+	funnel []string
 	// examSaid: an exam's result, said as the défi's line (etudes.go, defi.go).
 	examSaid string
 	// The update « naitre-adulte » (naitre.go): Souvenirs, a new Sim's « Souvenirs d'enfance » ('due', 'done');
@@ -1530,6 +1532,8 @@ func (h *Handler) mutateWith(w http.ResponseWriter, r *http.Request, advance boo
 		return
 	}
 	fresh = append(fresh, grownUp...)
+	// « premiers-pas-clairs » (premiersPas.go): the souvenirs' BEPC and bac made good for work.
+	fresh = append(fresh, premiersTurn(ctx, &s)...)
 	// Bets and loto tickets that are over pay out.
 	won, err := settle(ctx, tx, &s, due)
 	if err != nil {
@@ -1614,6 +1618,8 @@ func (h *Handler) mutateWith(w http.ResponseWriter, r *http.Request, advance boo
 	fresh = append(fresh, papersFlush(ctx, tx, &s)...)
 	// L'héritage's feats of the generation, as they happened (heritage2.go).
 	s.featsFlush(ctx, tx)
+	// The admin's « Nouveaux joueurs » (premiersPas.go): the BEPC, the hire, the first pay.
+	s.funnelFlush(ctx, tx, auth.UserID(ctx))
 
 	// The Sim saved, the journal's new lines written and the journal read back,
 	// in one round trip to the database (they're one after the other on it).

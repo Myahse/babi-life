@@ -8,7 +8,9 @@ import { ChallengeButton } from './SharedCard'
 import { SHAREABLE } from '../lib/share'
 import { GESTES, gesteOf, type GesteKind } from './defi/Gestes'
 import { JeuMeProvider } from './defi/jeux/me'
-import { jeuOf } from './defi/jeux/data'
+import { JEUX, jeuOf } from './defi/jeux/data'
+import { isExamId } from './defi/jeux/exams'
+import { usePremiersOpen } from '../lib/premiersPas'
 import { setLifted } from '../world3d/chatFraming'
 import { PvpButton } from './pvp/PvpButton'
 import { pvpOfDefi } from './pvp/games'
@@ -384,6 +386,11 @@ export function DefiSheet({ kind, act, career, simId, big, older, interactionId,
   const ep = kind === 'epreuve' ? epreuveOf(interactionId) : undefined
   const d = ep ? { ...DEFIS.epreuve, title: ep.title, how: ep.how, bg: ep.bg } : kind === 'foot' ? { ...DEFIS.foot, title: FOOT[mode].title, how: [...DEFIS.foot.how, FOOT[mode].how] } : (kind === 'geste' || kind === 'evenement') && act ? (() => { const j = jeuOf(act, career); return { ...DEFIS[kind], title: j.title, how: kind === 'evenement' ? [j.how, ...DEFIS.evenement.how] : [j.how] } })() : DEFIS[kind]
   const [phase, setPhase] = useState<'intro' | 'play' | 'result'>('intro')
+  // « premiers-pas-clairs »: the arrows said before (none for an exam: straight to its questions); closed, the action goes on.
+  const premiers = usePremiersOpen()
+  const exam = isExamId(act?.id ?? interactionId)
+  const arrows = premiers && (kind === 'geste' || (kind in GESTES && kind !== 'dodo')) && !exam ? (kind === 'geste' ? (act ? jeuOf(act, career) : null) : (JEUX[`home:${kind}`] ?? null)) : undefined
+  const goesOn = premiers && GESTE_DEFIS.has(kind) && !exam && !practice && !challenge
   const [best, setBest] = useState<number | null>(null)
   const [score, setScore] = useState(0)
   const [said, setSaid] = useState<string | null>(null)
@@ -536,10 +543,20 @@ export function DefiSheet({ kind, act, career, simId, big, older, interactionId,
                 </li>
               ))}
             </ol>
+            {arrows !== undefined && (
+              <p className="mt-3 rounded-2xl bg-[#fff3c4] px-3 py-2 text-[13px] leading-snug font-extrabold text-[#7a5200]" data-defi-arrows>
+                {arrows === null
+                  ? t('Des petites séries de flèches : glisse dans le sens indiqué.')
+                  : arrows.engine === 'quiz'
+                    ? tx('D’abord {n} petites séries de flèches : glisse dans le sens indiqué, puis les questions.', { n: kind === 'geste' ? 2 : 3 })
+                    : tx('D’abord {n} petites séries de flèches : glisse dans le sens indiqué, puis le jeu.', { n: kind === 'geste' ? 2 : 3 })}
+              </p>
+            )}
+            {goesOn && <p className="mt-2 text-[12.5px] leading-snug font-bold text-[var(--color-ink-soft)]">{t('Pas envie de jouer ? Ferme le jeu : l’action continue avec son résultat normal.')}</p>}
             <div className="mt-4 grid grid-cols-[auto_1fr] gap-2">
               {/* An action is played, not waited for: no « later » (left, it isn't done) */}
               <button className="btn btn-soft !py-2.5 !text-sm" onClick={onClose}>
-                {(OVER_SCENE.has(kind) || BABY_DEFIS.has(kind)) && !practice && !challenge ? t('Laisser tomber') : t('Plus tard')}
+                {goesOn ? t('Fermer le jeu') : (OVER_SCENE.has(kind) || BABY_DEFIS.has(kind)) && !practice && !challenge ? t('Laisser tomber') : t('Plus tard')}
               </button>
               <button className="btn !bg-[#ffc233] !py-2.5 !text-sm !text-[#16161c] shadow-[0_4px_0_#e09a00]" onClick={() => setPhase('play')}>
                 <Trophy size={16} /> {t("C'est parti !")}

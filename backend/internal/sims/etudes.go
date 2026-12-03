@@ -263,6 +263,7 @@ func (s *Sim) etudesFinish(a *game.Activity) []Event {
 				return say(fmt.Sprintf("Recalé·e au BEPC (%s/20). Prochaine session demain à %s : révise d'ici là (le détail par matière est dans l'appli Études).", mark(note), next), 0)
 			}
 			s.addMood("fier", "bepc")
+			s.funnelStep("bepc_ok")
 			// « examens-avant-travail »: the pass work counts; an older BEPC stays the one in the papers.
 			if examsGateOn() {
 				e.ReBEPC = ex

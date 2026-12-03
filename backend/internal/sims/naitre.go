@@ -261,6 +261,10 @@ func (s *Sim) applySouvenirs(ctx context.Context, tx pgx.Tx, req souvenirsReques
 	}
 	s.Money += extra
 	s.Souvenirs = "done"
+	// « premiers-pas-clairs » (premiersPas.go): the diplomas of the souvenirs count for work at once.
+	if premiersOpen(ctx) && s.premiersDiplomas() {
+		s.funnelStep("bepc_ok")
+	}
 	// 18 years old: the family's money, the first home, the mentor, the friend grown up too (comeOfAge).
 	events = append(events, s.growUpNow()...)
 	return events, nil

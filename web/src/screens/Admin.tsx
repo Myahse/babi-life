@@ -838,7 +838,7 @@ function FunnelSteps({ f }: { f: NonNullable<Retention['funnel']> }) {
 
 /* ---------- Nouveaux joueurs ---------- */
 
-type NewRow = { day?: string; signups: number; sim: number; street: number; moved: number; message: number; d1Base: number; d1: number; d7Base: number; d7: number }
+type NewRow = { day?: string; signups: number; sim: number; street: number; moved: number; message: number; bepc?: number; hired?: number; paid?: number; d1Base: number; d1: number; d7Base: number; d7: number }
 type NewData = {
   days: number
   total: NewRow
@@ -848,15 +848,22 @@ type NewData = {
   gone: { count: number; avgSeconds: number; medianSeconds: number; lastStep: Record<string, number>; screens: { screen: string; n: number }[]; withScreens: number }
 }
 // The steps, in order (backend admin/nouveaux.go says what each is counted from).
-const NEW_STEPS: { id: 'signups' | 'sim' | 'street' | 'moved' | 'message' | 'd1' | 'd7'; last: string; label: string; hint: string }[] = [
+const NEW_STEPS: { id: 'signups' | 'sim' | 'street' | 'moved' | 'message' | 'bepc' | 'hired' | 'paid' | 'd1' | 'd7'; last: string; label: string; hint: string }[] = [
   { id: 'signups', last: 'compte', label: 'Compte créé', hint: 'inscrits sur la période' },
   { id: 'sim', last: 'perso', label: 'Perso créé', hint: 'ont fini de créer leur Sim' },
   { id: 'street', last: 'rue', label: 'Entré dans la rue', hint: 'la rue en 3D s’est affichée (ou le tuto, qui ne s’affiche que là)' },
   { id: 'moved', last: 'bouge', label: 'A bougé / agi', hint: 'le perso a marché, ou fait une première action' },
   { id: 'message', last: 'message', label: '1er message', hint: 'a écrit dans un chat : Gbairai, le Grin, papa ou maman' },
+  // The way to the first pay (backend sims/premiersPas.go: bepc_ok, embauche, premier_salaire), noted by the server.
+  { id: 'bepc', last: '', label: 'BEPC en poche', hint: 'BEPC réussi au lycée, ou celui des souvenirs compté pour travailler' },
+  { id: 'hired', last: '', label: '1re embauche', hint: 'a pris un métier dans l’appli Boulot' },
+  { id: 'paid', last: '', label: '1er salaire', hint: 'un premier service payé' },
   { id: 'd1', last: '', label: 'Revenu le lendemain', hint: 'J1, sur les comptes d’au moins un jour' },
   { id: 'd7', last: '', label: 'Revenu à J7', hint: 'le 7e jour, sur les comptes d’au moins une semaine' },
 ]
+// Where the days after begin (the steps before them are the first day's; the first five, one after the other).
+const D1_AT = NEW_STEPS.findIndex((s) => s.id === 'd1')
+const stepOf = (r: NewRow, id: (typeof NEW_STEPS)[number]['id']) => r[id] ?? 0
 const base = (r: NewRow, id: (typeof NEW_STEPS)[number]['id']) => (id === 'd1' ? r.d1Base : id === 'd7' ? r.d7Base : r.signups)
 const duration = (s: number) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}`)
 // The game's screen names (web lib/premiersPas.ts), said in words.
@@ -882,8 +889,8 @@ function NewPlayers({ k }: { k: string }) {
   let worst = -1
   if (t)
     for (let i = 1; i < 5; i++) {
-      const fall = t[NEW_STEPS[i - 1].id] - t[NEW_STEPS[i].id]
-      if (fall > 0 && (worst < 0 || fall > t[NEW_STEPS[worst - 1].id] - t[NEW_STEPS[worst].id])) worst = i
+      const fall = stepOf(t, NEW_STEPS[i - 1].id) - stepOf(t, NEW_STEPS[i].id)
+      if (fall > 0 && (worst < 0 || fall > stepOf(t, NEW_STEPS[worst - 1].id) - stepOf(t, NEW_STEPS[worst].id))) worst = i
     }
   const chip = (on: boolean) => `rounded-full px-3 py-1.5 text-sm font-semibold ${on ? 'bg-[#ea580c] text-white' : 'bg-[#f3f4f6] text-[#374151] hover:bg-[#e5e7eb]'}`
   const n = (r: Record<string, number> | undefined, id: string) => (r ? ` · ${nf(id ? (r[id] ?? 0) : Object.values(r).reduce((a, b) => a + b, 0))}` : '')
@@ -933,9 +940,9 @@ function NewPlayers({ k }: { k: string }) {
         ) : (
           <div className="space-y-1">
             {NEW_STEPS.map((s, i) => {
-              const v = t[s.id]
+              const v = stepOf(t, s.id)
               const of = base(t, s.id)
-              const prev = i > 0 && i < 5 ? t[NEW_STEPS[i - 1].id] : 0
+              const prev = i > 0 && i < 5 ? stepOf(t, NEW_STEPS[i - 1].id) : 0
               const lost = i > 0 && i < 5 ? prev - v : 0
               return (
                 <div key={s.id}>
@@ -944,15 +951,16 @@ function NewPlayers({ k }: { k: string }) {
                       ↓ {lost > 0 ? `${nf(lost)} perdus` : 'aucune perte'} · {pct(v, prev)} passent{i === worst ? ' · la plus grosse perte' : ''}
                     </div>
                   )}
-                  {i === 5 && <div className="mt-3 mb-1 border-t border-[#f3f4f6] pt-3 text-xs text-[#6b7280]">Les jours d’après (sur les comptes assez anciens pour les avoir eus)</div>}
+                  {i === 5 && <div className="mt-3 mb-1 border-t border-[#f3f4f6] pt-3 text-xs text-[#6b7280]">Vers le premier salaire (noté par le serveur depuis la mise à jour « premiers-pas-clairs », qu’elle soit ouverte ou non)</div>}
+                  {i === D1_AT && <div className="mt-3 mb-1 border-t border-[#f3f4f6] pt-3 text-xs text-[#6b7280]">Les jours d’après (sur les comptes assez anciens pour les avoir eus)</div>}
                   <div title={s.hint} className="flex items-center gap-2 text-sm max-sm:flex-wrap">
                     <span className={`w-36 shrink-0 ${i === worst ? 'font-bold text-[#c2410c]' : 'text-[#374151]'}`}>{s.label}</span>
                     <span className="relative h-6 min-w-24 flex-1 overflow-hidden rounded bg-[#f3f4f6]">
-                      <i className={`absolute inset-y-0 left-0 ${i >= 5 ? 'bg-[#16a34a]' : i === worst ? 'bg-[#ea580c]' : 'bg-[#2563eb]'}`} style={{ width: `${of ? (v / of) * 100 : 0}%` }} />
+                      <i className={`absolute inset-y-0 left-0 ${i >= D1_AT ? 'bg-[#16a34a]' : i === worst ? 'bg-[#ea580c]' : 'bg-[#2563eb]'}`} style={{ width: `${of ? (v / of) * 100 : 0}%` }} />
                     </span>
                     <span className="w-32 shrink-0 text-right tabular-nums">
                       {nf(v)} <span className="text-[#9ca3af]">· {pct(v, of)}</span>
-                      {i >= 5 && <span className="block text-[11px] text-[#9ca3af]">sur {nf(of)}</span>}
+                      {i >= D1_AT && <span className="block text-[11px] text-[#9ca3af]">sur {nf(of)}</span>}
                     </span>
                   </div>
                 </div>
@@ -1048,8 +1056,8 @@ function NewPlayers({ k }: { k: string }) {
                   <tr key={c.day} className="border-b border-[#f3f4f6] last:border-0">
                     <td className="py-2 pr-3 whitespace-nowrap">{new Date(c.day!).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}</td>
                     {NEW_STEPS.map((s) => (
-                      <td key={s.id} className="py-2 pr-3 text-right tabular-nums" title={s.id === 'signups' ? undefined : `${nf(c[s.id])} sur ${nf(base(c, s.id))}`}>
-                        {s.id === 'signups' ? nf(c.signups) : base(c, s.id) ? pct(c[s.id], base(c, s.id)) : <span className="text-[#d1d5db]">—</span>}
+                      <td key={s.id} className="py-2 pr-3 text-right tabular-nums" title={s.id === 'signups' ? undefined : `${nf(stepOf(c, s.id))} sur ${nf(base(c, s.id))}`}>
+                        {s.id === 'signups' ? nf(c.signups) : base(c, s.id) ? pct(stepOf(c, s.id), base(c, s.id)) : <span className="text-[#d1d5db]">—</span>}
                       </td>
                     ))}
                   </tr>

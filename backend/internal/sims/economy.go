@@ -90,6 +90,10 @@ func (h *Handler) career(w http.ResponseWriter, r *http.Request) {
 		}
 		// The contrat de travail (papiers.go).
 		s.paperSync = true
+		// The admin's « Nouveaux joueurs » (premiersPas.go): the first hire.
+		if req.Career != "" {
+			s.funnelStep("embauche")
+		}
 		var text string
 		level := 0
 		if req.Career == "" {

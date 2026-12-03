@@ -177,6 +177,10 @@ func (s *Sim) finish(rng *rand.Rand) []Event {
 	if a.Interaction.Cost > 0 {
 		money = -a.Interaction.Cost
 	}
+	// The admin's « Nouveaux joueurs » (premiersPas.go): the first shift paid.
+	if a.Career != "" && earned > 0 {
+		s.funnelStep("premier_salaire")
+	}
 	s.schoolMark(a.Interaction)
 	// Homework done: a good mark, a child's « étape » (grandir.go).
 	if a.Interaction.ID == "devoirs" {
@@ -292,6 +296,13 @@ func (s *Sim) stop() (Event, error) {
 		return Event{}, errInPrison
 	}
 	s.Activity = nil
+	// « premiers-pas-clairs » (premiersPas.go): a shift stopped before its end is unpaid and isn't the day's
+	// shift: it can be started again.
+	if a.Career != "" && s.GameMinutes < a.End && premiersOpen(context.Background()) {
+		s.wallet().Unuse(game.DayOf(a.Start), game.FromWork)
+		done := &tally{a.Interaction.ID, a.Interaction.Label, max(0, s.GameMinutes-a.Start), 0, a.PlaceKind, false, s.City}
+		return Event{Kind: "interaction", Text: fmt.Sprintf("%s — %s (arrêté avant la fin : pas payé, et ton service du jour reste à faire)", a.PlaceName, a.Interaction.Label), GameTime: a.Start, done: done}, nil
+	}
 	would, earned := s.pay(a)
 	money := earned
 	if a.Interaction.Cost > 0 {

@@ -45,6 +45,8 @@ type Props = {
   onZone?: (z: BabiZone) => void
   /** « Vue du quartier »: opened on the neighbourhood played (its commune's centre: the origin of its metres), every kind of place shown. */
   look?: { zone: BabiZone; lat: number; lng: number }
+  /** « premiers-pas-clairs »: opened on a place of the Sim's city (« Y aller » to a workplace): its card and trip shown. */
+  focus?: { communeId: string; placeId: string }
 }
 
 /** The map: the Earth's, or (up there, or asked for with « espace » open) the solar system's (screens/SolarMap.tsx). */
@@ -60,8 +62,13 @@ export function WorldMap(props: Props) {
   return <EarthMap {...props} onSolar={espace ? () => setSolar(true) : undefined} />
 }
 
-function EarthMap({ world, sim, night, desktop, onClose, onTravel, onWalk, zoned, zone, onZone, look, onSolar }: Props & { onSolar?: () => void }) {
-  const [selected, setSelected] = useState<Selection | null>(null)
+function EarthMap({ world, sim, night, desktop, onClose, onTravel, onWalk, zoned, zone, onZone, look, onSolar, focus }: Props & { onSolar?: () => void }) {
+  const [selected, setSelected] = useState<Selection | null>(() => {
+    const city = focus && world.cities.find((c) => c.id === sim.city)
+    const commune = city?.communes.find((c) => c.id === focus!.communeId)
+    const place = commune?.places.find((p) => p.id === focus!.placeId)
+    return city && commune && place ? { kind: 'place', city, commune, place } : null
+  })
   // On a computer, Échap closes the card shown, then the map.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -100,9 +107,11 @@ function EarthMap({ world, sim, night, desktop, onClose, onTravel, onWalk, zoned
   const route = useTrip(world, sim)
   const [arrived, setArrived] = useState<string | null>(null)
   const wasTravelling = useRef(!!route)
+  const closeSoon = useRef(0)
+  useEffect(() => () => clearTimeout(closeSoon.current), [])
   const key = useRef(0)
   const fly = useCallback((bounds: Camera['bounds']) => setCamera({ bounds, key: ++key.current }), [])
-  const [camera, setCamera] = useState<Camera>(() => ({ bounds: route ? routeBounds(route) : look ? zoneBounds(look) : boundsFor(world, { cityId: sim.city }), key: 0 }))
+  const [camera, setCamera] = useState<Camera>(() => ({ bounds: route ? routeBounds(route) : look ? zoneBounds(look) : focus ? boundsFor(world, { cityId: sim.city, communeId: focus.communeId }) : boundsFor(world, { cityId: sim.city }), key: 0 }))
 
   // The trip just ended: say so, and show where the Sim now is.
   useEffect(() => {
@@ -112,6 +121,8 @@ function EarthMap({ world, sim, night, desktop, onClose, onTravel, onWalk, zoned
       const gate = cm?.places.find((p) => p.id === ARRIVE_AT[cm.id])
       setArrived(gate?.name ?? cm?.name ?? null)
       fly(boundsFor(world, { cityId: sim.city, communeId: sim.commune }))
+      // « premiers-pas-clairs »: there, the map closes by itself (the place's walk goes on in the street, game/far.ts).
+      if (keyOpenNow('premiers-pas-clairs')) closeSoon.current = window.setTimeout(onClose, 1600)
     }
     if (route && !wasTravelling.current) {
       setSelected(null)

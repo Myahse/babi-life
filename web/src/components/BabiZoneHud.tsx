@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import { CarTaxiFront, ChevronRight, Home, Map as MapIcon, MapPin, Motorbike, X } from 'lucide-react'
 import { t as tr, tx } from '../lib/i18n'
 import { IconTile } from './ui'
+import { useKeyOpen } from '../lib/features'
+import { PREMIERS_KEY } from '../lib/premiersPas'
 import type { BabiZone } from '../world3d/open/babiZones'
 import { RIDES, rideFare, type RideKind } from '../world3d/moto'
 
@@ -110,6 +113,10 @@ export function ZoneSheet({ zones, current, communeName, onGo, onMap, onClose }:
 /** How one goes to another neighbourhood: behind a moto-taxi or in a taxi, the fare by the distance (backend sims/moto.go). */
 export function ZoneRide({ zone, to, metres, money, onRide, onClose }: { zone: BabiZone; /** A place there, if that's where one goes. */ to?: string; metres: number; money: number; onRide: (kind: RideKind) => void; onClose: () => void }) {
   const km = (metres / 1000).toFixed(1).replace('.', ',')
+  // « premiers-pas-clairs »: one ride shown (the moto-taxi, else the taxi if only it can be paid), the other behind « Autres ».
+  const one = useKeyOpen(PREMIERS_KEY)
+  const [all, setAll] = useState(false)
+  const kinds: RideKind[] = one && !all ? [money >= rideFare('moto', metres) ? 'moto' : 'taxi'] : ['moto', 'taxi']
   return (
     <div className="absolute inset-0 z-30 flex flex-col justify-end bg-[#0f1230]/55 backdrop-blur-[3px] lg:items-center lg:justify-center" onClick={onClose}>
       <div className="sheet animate-up flex w-full flex-col rounded-t-[28px] p-4 pb-[max(1rem,var(--sab,env(safe-area-inset-bottom)))] lg:w-[460px] lg:rounded-[28px]" onClick={(e) => e.stopPropagation()}>
@@ -125,7 +132,7 @@ export function ZoneRide({ zone, to, metres, money, onRide, onClose }: { zone: B
           </button>
         </div>
         <div className="mt-3 grid gap-1.5">
-          {(['moto', 'taxi'] as RideKind[]).map((k) => {
+          {kinds.map((k) => {
             const fare = rideFare(k, metres)
             return (
               <button key={k} className="tile flex w-full items-center gap-3 p-2.5 text-left disabled:opacity-50" disabled={money < fare} onClick={() => onRide(k)}>
@@ -138,6 +145,11 @@ export function ZoneRide({ zone, to, metres, money, onRide, onClose }: { zone: B
               </button>
             )
           })}
+          {kinds.length === 1 && (
+            <button className="text-xs font-extrabold text-[var(--color-ink-soft)] underline" onClick={() => setAll(true)}>
+              {tr('Autres')}
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -20,6 +20,7 @@ import { gatewayOf } from '../lib/paysMoyenOrient'
 import { LUMIO, lumioQuote } from '../lib/paysAsie'
 import { isSpaceCity } from '../lib/espace'
 import { LaunchCTA } from './espace/LaunchCTA'
+import { PREMIERS_KEY } from '../lib/premiersPas'
 
 /** fare: the price shown (per seat at the roadside, the quote for an app). */
 export type OnTravel = (cityId: string, communeId: string, label: string, ride?: Ride, fare?: number) => void
@@ -120,7 +121,16 @@ function TravelOnEarth({ world, sim, cityId, communeId, onTravel }: { world: Wor
   // The president's « transport » measure: the public transport at half price (lib/civic.ts).
   const off = fareOff(world, sim)
   if (off) for (const c of choices) if (PUBLIC_RIDES.has(c.id)) c.fare = discounted(c.fare, off)
-  const [pick, setPick] = useState(choices[0]?.id ?? '')
+  // « premiers-pas-clairs »: one way shown, the one that takes you soonest for what you have (one's own vehicle, else the
+  // moto-taxi straight away, else the cheapest that's affordable); the others behind « Autres moyens ».
+  const premiers = keyOpen(feats, PREMIERS_KEY)
+  const [others, setOthers] = useState(false)
+  const advised = () => {
+    if (!premiers) return choices[0]?.id ?? ''
+    const ok = choices.filter((x) => x.fare <= sim.money)
+    return (ok.find((x) => x.own) ?? ok.find((x) => x.id === 'moto') ?? [...ok].sort((a, b) => a.fare - b.fare)[0] ?? choices[0])?.id ?? ''
+  }
+  const [pick, setPick] = useState(advised)
   // « ma-voiture »: no wheel after a drink; one left at the kerb in another commune stays there (another one, or a
   // taxi); one left here a way off is walked to first (Play's travel).
   const mine = keyOpen(feats, 'ma-voiture')
@@ -206,7 +216,12 @@ function TravelOnEarth({ world, sim, cityId, communeId, onTravel }: { world: Wor
         </p>
       )}
 
-      {choices.length > 1 && (
+      {premiers && choices.length > 1 && !others && (
+        <button className="mb-2 text-xs font-extrabold text-[var(--color-ink-soft)] underline" onClick={() => setOthers(true)} data-autres-moyens>
+          {tx('Autres moyens ({0})', { 0: choices.length - 1 })}
+        </button>
+      )}
+      {choices.length > 1 && (!premiers || others) && (
         <div className="segmented mb-2.5" role="tablist" aria-label={tr('Moyen de transport')}>
           {choices.map((x) => (
             <button key={x.id} role="tab" aria-selected={pick === x.id} aria-label={x.name} onClick={() => (setPick(x.id), setChose(true))} className="min-w-0 !px-0.5 !py-1.5 text-[12.5px] leading-tight whitespace-nowrap">
@@ -246,7 +261,7 @@ function TravelOnEarth({ world, sim, cityId, communeId, onTravel }: { world: Wor
         </div>
       )}
 
-      {missing.length > 0 && <p className="mb-2 text-[11px] font-bold text-[var(--color-ink-soft)]">{missing.join(tr(' et '))} {tr(': à installer depuis le Store du téléphone.')}</p>}
+      {missing.length > 0 && (!premiers || others) && <p className="mb-2 text-[11px] font-bold text-[var(--color-ink-soft)]">{missing.join(tr(' et '))} {tr(': à installer depuis le Store du téléphone.')}</p>}
 
       {c.own && (
         <p className="mb-2.5 text-xs font-bold text-[var(--color-ink-soft)]">

@@ -208,6 +208,7 @@ function ToastCard({ toast: t, onDone }: { toast: Toast; onDone: () => void }) {
         {t.text && <div className="line-clamp-2 text-[12.5px] leading-snug font-semibold text-[var(--color-ink-soft)]">{t.text}</div>}
       </div>
       {t.money !== 0 && <MoneyDelta value={t.money} />}
+      {t.action && <span className="shrink-0 rounded-full bg-[var(--color-ink)] px-3 py-2 text-[12.5px] font-extrabold whitespace-nowrap text-white" data-toast-action>{t.action}</span>}
     </div>
   )
 }

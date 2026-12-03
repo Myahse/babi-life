@@ -15,7 +15,9 @@ import (
 // finished after it (sims), and counts the sessions (Playing); the admin reads it with the days played
 // (admin/retention.go funnel).
 
-// FunnelSteps: the steps the game itself may say. With the admin's « Nouveaux joueurs » (admin/nouveaux.go,
+// FunnelSteps: the steps the game itself may say. (The server notes its own besides: the first activity
+// below, and the BEPC passed, the first hire, the first shift paid: bepc_ok, embauche, premier_salaire,
+// sims/premiersPas.go, whatever the update « premiers-pas-clairs ».) With the admin's « Nouveaux joueurs » (admin/nouveaux.go,
 // migration 125): in the 3D street at last (rue), the Sim walked or did something there (bouge).
 var FunnelSteps = map[string]bool{"tuto_start": true, "tuto_done": true, "tuto_skip": true, "rue": true, "bouge": true,
 	// The update « naitre-adulte »: the « Souvenirs d'enfance » begun (the game says it; their end, the server: sims/naitre.go).

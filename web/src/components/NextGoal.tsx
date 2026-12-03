@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ChevronRight, Fence, Flower2, Pill, Utensils, BedDouble, ShowerHead, Users, PartyPopper, BookOpen, HandHelping, Sparkles, MapPin, Gamepad2, Gift, CalendarClock, UserPlus, type LucideIcon } from 'lucide-react'
+import { Briefcase, GraduationCap, ChevronRight, Fence, Flower2, Pill, Utensils, BedDouble, ShowerHead, Users, PartyPopper, BookOpen, HandHelping, Sparkles, MapPin, Gamepad2, Gift, CalendarClock, UserPlus, type LucideIcon } from 'lucide-react'
 import { api } from '../lib/api'
 import type { ErrandStep, NeedKey, Sim } from '../lib/types'
 import { keyOpenNow } from '../lib/features'
@@ -7,6 +7,8 @@ import { t } from '../lib/i18n'
 import { useSante } from '../lib/sante'
 import { ARRIVE_AT } from '../game/far'
 import { famOf } from '../game/famille'
+import { examsGateOn, workMissing } from '../game/examens'
+import { PREMIERS_KEY } from '../lib/premiersPas'
 
 // « Et maintenant, je fais quoi ? » never asked: under the profile, the next thing to do, one line, and a
 // tap takes the Sim there. In order: a need that's run out (hungry, worn out, dirty…), the story's step,
@@ -22,7 +24,22 @@ export type Goal = {
   /** A need that's run out: said before anything else, even an idea for who's lost. */
   urgent?: boolean
   /** Where a tap takes one: a place (by its kind or id), an app of the phone, or the players here. */
-  go: { kind: string; city?: string; /** A place to walk to by its id (a city's landmark). */ place?: string } | { app: string } | { players: true }
+  go: { kind: string; city?: string; /** A place to walk to by its id (a city's landmark). */ place?: string } | { app: string } | { players: true } | /** « premiers-pas-clairs »: the nearest lycée, the nearest workplace. */ { lycee: true } | { work: true }
+}
+
+/**
+ * « premiers-pas-clairs »: what keeps a new player from earning: the BEPC to pass (« examens-avant-travail », no
+ * small trade without it), else the day's shift not done yet, out of its hours or not (its « Y aller » takes the
+ * Sim to its workplace, the trip ready when it's in another commune).
+ */
+export const workGoal = (sim: Sim): Goal | null => {
+  if (!keyOpenNow(PREMIERS_KEY) || sim.activity) return null
+  const label = t('À faire maintenant')
+  if (examsGateOn() && !sim.life?.etudes?.reBepc && (!sim.career || workMissing(sim).includes('bepc')))
+    return { icon: GraduationCap, label, text: t('Passe ton BEPC'), color: '#3b5bdb', go: { lycee: true } }
+  if (sim.career && !workMissing(sim).length && !sim.today?.travail?.times) return { icon: Briefcase, label, text: t('Va au travail'), color: '#e8590c', go: { work: true } }
+  if (!sim.career && !sim.today?.travail?.times) return { icon: Briefcase, label, text: t('Trouve un métier dans Boulot'), color: '#e8590c', go: { app: 'jobs' } }
+  return null
 }
 
 // What a need asks for, and where (the kind of place the phone walks to).
@@ -163,6 +180,8 @@ export function useNextGoal(sim: Sim | null, key: unknown, ideas?: IdeasFor): Go
   if (gone) return { icon: Flower2, label: t('Les funérailles de {name}', { name: gone.name }), text: t('Choisis comment l’honorer, avec la famille'), color: '#495057', go: { app: 'funerailles' } }
   const urgent = lowest(sim, 22)
   if (urgent) return { ...needGoal(urgent), urgent: true }
+  const work = workGoal(sim)
+  if (work) return work
   // A neighbour waiting for an answer (the update « voisins-vivants »).
   const asking = keyOpenNow('voisins-vivants') ? sim.life?.voisins?.houses.find((h) => h.ask) : undefined
   if (asking) return { icon: Fence, label: t('Les {name} te demandent', { name: asking.family }), text: t('Va voir ce que veulent tes voisins'), color: '#1971c2', go: { app: 'voisins' } }

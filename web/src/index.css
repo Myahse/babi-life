@@ -535,6 +535,11 @@ textarea,
   animation: envol-off 900ms ease-in both;
 }
 
+/* « premiers-pas-clairs »: the hand showing a défi's first swipe (components/defi/Gestes.tsx), from the centre the way of the arrow. */
+@keyframes swipe-hint-up { 0% { transform: translate(-50%, -10%); opacity: 0 } 20% { opacity: 1 } 80% { transform: translate(-50%, -120%); opacity: 1 } 100% { transform: translate(-50%, -120%); opacity: 0 } }
+@keyframes swipe-hint-down { 0% { transform: translate(-50%, -90%); opacity: 0 } 20% { opacity: 1 } 80% { transform: translate(-50%, 20%); opacity: 1 } 100% { transform: translate(-50%, 20%); opacity: 0 } }
+@keyframes swipe-hint-left { 0% { transform: translate(-50%, -50%); opacity: 0 } 20% { opacity: 1 } 80% { transform: translate(-160%, -50%); opacity: 1 } 100% { transform: translate(-160%, -50%); opacity: 0 } }
+@keyframes swipe-hint-right { 0% { transform: translate(-50%, -50%); opacity: 0 } 20% { opacity: 1 } 80% { transform: translate(60%, -50%); opacity: 1 } 100% { transform: translate(60%, -50%); opacity: 0 } }
 /* Le tuto: the ring round what Koffi is talking about, breathing. */
 @keyframes tuto-ring {
   0%,

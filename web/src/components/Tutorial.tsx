@@ -1,5 +1,5 @@
 import { api } from '../lib/api'
-import { screenSeen } from '../lib/premiersPas'
+import { premiersOpen, screenSeen } from '../lib/premiersPas'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Check, ChevronRight, X } from 'lucide-react'
 import { Portrait } from '../avatar/portrait'
@@ -7,7 +7,7 @@ import { randomLook } from '../avatar/options'
 import { rng } from '../world3d/themes'
 import { whereabouts } from '../world3d/whereabouts'
 import { haptic } from '../lib/native'
-import { t as tr, tx } from '../lib/i18n'
+import { t as tr } from '../lib/i18n'
 
 // Le tuto: the first time in the game, Koffi, a big brother of the quarter,
 // shows the beginner round, a step at a time: the needs, walking, « Où aller ? »,
@@ -147,8 +147,18 @@ const keep = (key: string | null, k: number | null) => {
   }
 }
 
-export function Tutorial({ state, onEnd, chapter = 'adulte', simple = false, simId }: { state: TutoState; onEnd: () => void; /** The Sim it's for: the step reached is kept for it. */ simId?: string; /** Growing up at home, or an adult's life. */ chapter?: Chapter; /** The calmer screen (update « ecran-simple »): its words where they differ. */ simple?: boolean }) {
+/** « premiers-pas-clairs »: the guide's name, another one when the player's own Sim is called Koffi too. */
+const fold = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+export const guideName = (firstName?: string) => (premiersOpen() && firstName && fold(firstName) === 'koffi' ? 'Yao' : 'Koffi')
+/** The steps that point at the bottom bar or the phone: what's open over them is closed first (« premiers-pas-clairs »). */
+const BOTTOM = new Set(['phone', 'carte', 'besoins', 'ou-aller'])
+
+export function Tutorial({ state, onEnd, chapter = 'adulte', simple = false, simId, firstName, onClear }: { state: TutoState; onEnd: () => void; /** The Sim it's for: the step reached is kept for it. */ simId?: string; /** The player's Sim's first name (the guide never has the same, « premiers-pas-clairs »). */ firstName?: string; /** Closes a place's sheet over the bottom bar (« premiers-pas-clairs »). */ onClear?: () => void; /** Growing up at home, or an adult's life. */ chapter?: Chapter; /** The calmer screen (update « ecran-simple »): its words where they differ. */ simple?: boolean }) {
   const STEPS = CHAPTERS[chapter]
+  const premiers = premiersOpen()
+  const guide = guideName(firstName)
+  // (Koffi's own words, with the guide's name.)
+  const named = (x: string) => (guide === 'Koffi' ? x : x.replace(/Koffi/g, guide))
   const saveKey = stepKey(simId, chapter)
   const [k, setK] = useState(() => savedStep(saveKey, STEPS.length))
   useEffect(() => keep(saveKey, k), [saveKey, k])
@@ -178,15 +188,23 @@ export function Tutorial({ state, onEnd, chapter = 'adulte', simple = false, sim
   // The walking pad (shoulder view, bottom left): the card low on the screen must not hide it (« Fais quelques pas »).
   const [pad, setPad] = useState<DOMRect | null>(null)
   useEffect(() => {
+    // « premiers-pas-clairs »: the target as seen (the map's icon in the phone, when the phone is open), never one hidden.
+    const seen = (sel: string) => [...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect()).find((r) => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight)
     const find = () => {
-      setRing(step.target ? (document.querySelector(`[data-tour="${step.target}"]`)?.getBoundingClientRect() ?? null) : null)
+      if (premiers && step.target) {
+        setRing((step.target === 'carte' ? seen('[data-tour="carte-phone"]') : undefined) ?? seen(`[data-tour="${step.target}"]`) ?? null)
+      } else setRing(step.target ? (document.querySelector(`[data-tour="${step.target}"]`)?.getBoundingClientRect() ?? null) : null)
       const p = document.querySelector('[data-tour="pad"]')?.getBoundingClientRect()
       setPad((was) => (p && p.height > 0 ? (was && was.top === p.top && was.right === p.right ? was : p) : null))
     }
     find()
     const t = setInterval(find, 400)
     return () => clearInterval(t)
-  }, [step.target])
+  }, [step.target, premiers])
+  // « premiers-pas-clairs »: a step pointing at the bottom bar or the phone, a place's sheet over it closed first.
+  useEffect(() => {
+    if (premiers && step.target && BOTTOM.has(step.target)) onClear?.()
+  }, [step.id]) // eslint-disable-line react-hooks/exhaustive-deps
   // The tutorial's funnel (backend auth/funnel.go): started; finished (the last step done) or skipped.
   useEffect(() => {
     void api.funnel('tuto_start')
@@ -217,12 +235,16 @@ export function Tutorial({ state, onEnd, chapter = 'adulte', simple = false, sim
   // Low on the screen and over the pad (the card is centred, 400 px at most): lifted just above it.
   const cardLeft = (window.innerWidth - Math.min(400, window.innerWidth - 20)) / 2
   const lift = !top && pad && pad.right > cardLeft ? { bottom: window.innerHeight - pad.top + 8 } : undefined
+  // « premiers-pas-clairs »: walking and turning the view, the perso is in the middle of the screen, just above the
+  // card at the bottom: the card goes up, under the button it points at.
+  const high = premiers && step.target === 'vue' && !!ring
+  const place = high ? { top: ring.bottom + 14, bottom: 'auto' } : lift
   return (
     <>
       {ring && (
         <span className="pointer-events-none fixed z-[70] rounded-[24px] border-4 border-[#ffc233]" style={{ left: ring.left - 6, top: ring.top - 6, width: ring.width + 12, height: ring.height + 12, boxShadow: '0 0 0 9999px rgba(15,18,48,0.28)', animation: 'tuto-ring 1.4s ease-in-out infinite' }} />
       )}
-      <div data-hud className={`pointer-events-auto fixed left-1/2 z-[71] w-[min(400px,calc(100vw-20px))] -translate-x-1/2 ${top ? 'top-[max(0.75rem,var(--sat,env(safe-area-inset-top)))]' : 'bottom-[calc(6.25rem+var(--sab,env(safe-area-inset-bottom))+var(--hud-lift,0px))]'}`} style={lift}>
+      <div data-hud className={`pointer-events-auto fixed left-1/2 z-[71] w-[min(400px,calc(100vw-20px))] -translate-x-1/2 ${top && !high ? 'top-[max(0.75rem,var(--sat,env(safe-area-inset-top)))]' : high ? '' : 'bottom-[calc(6.25rem+var(--sab,env(safe-area-inset-bottom))+var(--hud-lift,0px))]'}`} style={place} data-tuto-card>
         <div key={step.id} className="card animate-pop p-3">
           <div className="flex items-start gap-3">
             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full bg-gradient-to-b from-[#ffd36e] to-[#ff8a3d] ring-2 ring-white">
@@ -230,13 +252,13 @@ export function Tutorial({ state, onEnd, chapter = 'adulte', simple = false, sim
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="label">{tx('Koffi · {0}/', { 0: k + 1 })}{STEPS.length}</span>
+                <span className="label">{named(tr('Koffi · {0}/', { 0: k + 1 }))}{STEPS.length}</span>
                 <button className="ml-auto grid h-7 w-7 place-items-center rounded-full bg-[var(--color-canvas)]" onClick={() => end()} aria-label={tr('Passer le tuto')} title={tr('Passer le tuto')}>
                   <X size={15} />
                 </button>
               </div>
               <div className="font-display text-[17px] leading-tight font-extrabold">{step.title}</div>
-              <p className="mt-1 text-[13.5px] leading-snug font-bold text-[var(--color-ink)]">{simple && step.simple ? step.simple.text() : step.text(desk)}</p>
+              <p className="mt-1 text-[13.5px] leading-snug font-bold text-[var(--color-ink)]">{named(simple && step.simple ? step.simple.text() : step.text(desk))}</p>
             </div>
           </div>
           <div className="mt-2.5 flex items-center gap-2">

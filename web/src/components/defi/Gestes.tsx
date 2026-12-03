@@ -8,6 +8,7 @@ import { StepScene, type SceneId } from './Scenes'
 import { RECIPES } from './recipes'
 import { t, tx } from '../../lib/i18n'
 import { ESPACE_JEUX } from '../../lib/espace'
+import { usePremiersOpen } from '../../lib/premiersPas'
 
 // The home's everyday things played (the update « gestes-maison »): the shower,
 // the cooking, the meal, going to bed, playing in the yard, and the baby's day
@@ -265,6 +266,9 @@ export function GestesDefi({ kind, act, look, gender, scenes, prep, onEnd }: { /
   })
 
   const step = steps[k]
+  // « premiers-pas-clairs »: a hand shows the first arrow's swipe, until it's made.
+  const premiers = usePremiersOpen()
+  const hint = premiers && k === 0 && got === 0 && !st.current.mistakes ? step.combo[0] : undefined
   return (
     <div className="pointer-events-none absolute inset-0 flex flex-col justify-end p-3 pb-[max(0.75rem,var(--sab,env(safe-area-inset-bottom)))]">
       {/* What's being done, seen as the arrows go: the bed made, the brush scrubbing, the light going out */}
@@ -303,7 +307,7 @@ export function GestesDefi({ kind, act, look, gender, scenes, prep, onEnd }: { /
           {flash && <div className="mt-1.5 text-[13px] font-extrabold text-[var(--color-emerald-deep)]">{t('Bien joué !')}</div>}
         </div>
         {/* The pad under the thumb: swipe the way the arrow goes (back and forth to scrub, down to push…), or tap its edge. */}
-        <SwipePad onDir={press} />
+        <SwipePad onDir={press} hint={hint} />
       </div>
     </div>
   )
@@ -313,7 +317,7 @@ export function GestesDefi({ kind, act, look, gender, scenes, prep, onEnd }: { /
  * The gesture pad: the finger dragged across it makes the moves (each 34 px one way: that way, so
  * scrubbing back and forth chains left, right, left…); a tap near an edge is that edge's arrow.
  */
-function SwipePad({ onDir }: { onDir: (d: Dir) => void }) {
+function SwipePad({ onDir, hint }: { onDir: (d: Dir) => void; /** The first swipe, shown by a hand (« premiers-pas-clairs »). */ hint?: Dir }) {
   const from = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const [dot, setDot] = useState<{ x: number; y: number; d: Dir | null } | null>(null)
   const fire = (d: Dir, x: number, y: number) => {
@@ -379,6 +383,11 @@ function SwipePad({ onDir }: { onDir: (d: Dir) => void }) {
         {t('le doigt')}
       </span>
       {dot && <span className="pointer-events-none absolute h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--color-orange)]/40 ring-2 ring-[var(--color-orange)]" style={{ left: dot.x, top: dot.y }} />}
+      {hint && !dot && (
+        <span className="pointer-events-none absolute top-1/2 left-1/2 text-[34px] leading-none drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)]" style={{ animation: `swipe-hint-${hint} 1.3s ease-in-out infinite` }} data-swipe-hint={hint} aria-hidden>
+          👆
+        </span>
+      )}
     </div>
   )
 }

@@ -11,6 +11,7 @@ import { discounted } from '../lib/civic'
 import { RoadsideScene, type Me } from './RoadsideScene'
 import { randomLook } from '../avatar/options'
 import { t as tr, tx } from '../lib/i18n'
+import { premiersOpen } from '../lib/premiersPas'
 
 /** A ride being arranged in town: hailing at the roadside, or booking an app. */
 export type FlowRequest = { cityId: string; from: Commune; to: Commune; kind: 'street' | string; offer?: number; fare: number; party: number; money?: number; /** The share off the public transport (the president's measure, lib/civic.ts). */ off?: number; /** At the roadside: the one the player chose to wait for (else the woro-woro or a taxi compteur, whichever). */ want?: StreetRide }
@@ -51,10 +52,30 @@ function Party({ party, setParty }: { party: number; setParty: (n: number) => vo
 /* ---------------- At the roadside ---------------- */
 
 type Kind = 'woro' | 'compteur' | 'gbaka' | 'car' | 'moto'
-type Passing = { id: number; kind: Kind; color: string; trim?: string; taken: number; dest: string; refuses: boolean; born: number }
+type Passing = { id: number; kind: Kind; color: string; trim?: string; taken: number; dest: string; refuses: boolean; born: number; /** The good one of a first trip (« premiers-pas-clairs »). */ good?: boolean }
 type Talk = { who: 'toi' | 'chauffeur' | 'info'; text: string }
 
 const PASS_MS = 6500 // a vehicle crossing the scene
+/** « premiers-pas-clairs »: a player's first roadside waits, a good one (the one wanted, room, going there) comes by within this. */
+const FIRST_WAIT_MS = 15_000
+const FIRST_AGAIN_MS = 10_000
+/** How many trips count as the first ones (kept on this device). */
+const FIRST_TRIPS = 3
+const FIRST_KEY = 'babi.premiersTrajets'
+const tripsWaited = () => {
+  try {
+    return Number(localStorage.getItem(FIRST_KEY)) || 0
+  } catch {
+    return 0
+  }
+}
+const tripWaited = () => {
+  try {
+    localStorage.setItem(FIRST_KEY, String(tripsWaited() + 1))
+  } catch {
+    /* private window: every trip a first one */
+  }
+}
 const STOP_AT = 0.46
 const CAR_COLORS = ['#f1f3f5', '#212529', '#adb5bd', '#c92a2a', '#1c7ed6', '#868e96']
 
@@ -91,6 +112,12 @@ function Roadside({ world, req, gameMinutes, me, onBoard, onClose }: { world: Wo
     },
   ])
   const [waved, setWaved] = useState(false)
+  // « premiers-pas-clairs »: one of the first trips, a good one comes by before `sure` (the wait said honestly).
+  // (Missed, the next good one comes within FIRST_AGAIN_MS.)
+  const sureRef = useRef(premiersOpen() && tripsWaited() < FIRST_TRIPS ? Date.now() + FIRST_WAIT_MS : 0)
+  const goodRef = useRef(false)
+  const [goodCame, setGoodCame] = useState(false)
+  const sure = sureRef.current
   // Without a Sim (the lab), someone of the town waits.
   const [who] = useState<Me>(() => me ?? { look: randomLook('femme'), gender: 'femme' })
   const nextId = useRef(1)
@@ -133,6 +160,16 @@ function Roadside({ world, req, gameMinutes, me, onBoard, onClose }: { world: Wo
                 ? 1
                 : 0
               : 1
+    // The first trips (« premiers-pas-clairs »): the wanted one, empty, going there, past the deadline or every third.
+    if (sureRef.current && !goodRef.current && (Date.now() + PASS_MS * STOP_AT >= sureRef.current || nextId.current % 3 === 0)) {
+      const k: Kind = want === 'gbaka' ? 'gbaka' : want === 'compteur' || !woroHere ? 'compteur' : 'woro'
+      const c = k === 'woro' ? from.woro!.color! : k === 'compteur' ? (world.compteur?.color ?? '#ff7a00') : '#f4c430'
+      goodRef.current = true
+      setGoodCame(true)
+      setCar({ id: nextId.current++, kind: k, color: c, trim: k === 'woro' ? from.woro?.trim : k === 'gbaka' ? '#00a862' : undefined, taken: 0, dest: to.id, refuses: false, born: Date.now(), good: true })
+      setWaved(false)
+      return
+    }
     const color = kind === 'woro' ? from.woro!.color! : kind === 'compteur' ? (world.compteur?.color ?? '#ff7a00') : kind === 'gbaka' ? '#f4c430' : kind === 'moto' ? '#c92a2a' : pick(CAR_COLORS)
     setCar({ id: nextId.current++, kind, color, trim: kind === 'woro' ? from.woro?.trim : kind === 'gbaka' ? '#00a862' : undefined, taken, dest: chance(0.42) ? to.id : pick(communes).id, refuses: chance(0.12), born: Date.now() })
     setWaved(false)
@@ -146,8 +183,15 @@ function Roadside({ world, req, gameMinutes, me, onBoard, onClose }: { world: Wo
   // Gone past: the next one comes after a gap.
   useEffect(() => {
     if (car && !stopped && pos > 1.15) {
+      // (The first trips: the good one missed, another within FIRST_AGAIN_MS; the gap never past its deadline.)
+      if (car.good && sureRef.current) {
+        sureRef.current = Date.now() + FIRST_AGAIN_MS
+        goodRef.current = false
+        setGoodCame(false)
+      }
       setCar(null)
-      later((night(hour) ? 3000 : 1200) + Math.random() * (night(hour) ? 6000 : 3500), spawn)
+      const gap = (night(hour) ? 3000 : 1200) + Math.random() * (night(hour) ? 6000 : 3500)
+      later(sureRef.current && !goodRef.current ? Math.min(gap, Math.max(300, sureRef.current - Date.now() - PASS_MS * STOP_AT)) : gap, spawn)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pos > 1.15])
@@ -156,6 +200,10 @@ function Roadside({ world, req, gameMinutes, me, onBoard, onClose }: { world: Wo
   // Waved at: anything that takes passengers (the one chosen only comes by more often), not the cars going about their business.
   const mine = (k: Kind) => k !== 'car'
   const hailable = !!car && !stopped && !waved && mine(car.kind) && pos > 0.03 && pos < STOP_AT
+  // The first trips (« premiers-pas-clairs »): the good one pulls up even if the hand wasn't raised in time.
+  useEffect(() => {
+    if (car?.good && !waved && !stopped && pos >= STOP_AT * 0.7) wave()
+  }, [car?.good && !waved && !stopped && pos >= STOP_AT * 0.7]) // eslint-disable-line react-hooks/exhaustive-deps
   const destName = (id: string) => communes.find((c) => c.id === id)?.name ?? to.name
 
   const leave = (c: Passing) => {
@@ -205,6 +253,7 @@ function Roadside({ world, req, gameMinutes, me, onBoard, onClose }: { world: Wo
 
   const board = () => {
     if (!car) return
+    if (sure) tripWaited()
     // The moto-taxi is the server's own ride (one passenger), the others the roadside's.
     if (car.kind === 'moto') return onBoard({ app: 'moto' }, tr('En moto-taxi vers {name}', { name: to.name }))
     const app = car.kind as StreetRide
@@ -237,6 +286,12 @@ function Roadside({ world, req, gameMinutes, me, onBoard, onClose }: { world: Wo
         <div className="min-w-0 flex-1">
           <div className="label">{tr('Au bord de la route ·')} {from.name}</div>
           <div className="font-display text-xl leading-tight font-extrabold">{tr('Direction')} {to.name}</div>
+          {/* The first trips (« premiers-pas-clairs »): the good one is sure to come by then. */}
+          {sure > 0 && !goodCame && (
+            <div className="mt-0.5 flex items-center gap-1 text-xs font-extrabold text-[var(--color-emerald-deep)]" data-attente>
+              <Clock3 size={12} /> {tx('attente ~{0} s', { 0: Math.max(1, Math.ceil((sure - now) / 1000)) })}
+            </div>
+          )}
         </div>
         <button className="icon-btn bg-[var(--color-canvas)]" onClick={onClose} aria-label={tr('Abandonner')}>
           <X size={18} />

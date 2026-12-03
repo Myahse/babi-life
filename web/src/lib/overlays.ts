@@ -23,6 +23,8 @@ export type Toast = {
   icon?: string
   /** A tap on it opens what it tells of (a mention in the grin). */
   onTap?: () => void
+  /** What the tap does, said on a button (« Voir les lycées »: « premiers-pas-clairs »); held a little longer. */
+  action?: string
   /** Said at once, even over the phone or a mini-game (an error is too): what explains what comes next. */
   urgent?: boolean
 }
@@ -168,7 +170,7 @@ export function toast(t: Omit<Toast, 'id'>) {
   const now = Date.now()
   const list = get().toasts
   const i = list.findIndex((x) => x.key === key)
-  const ms = (t.tone === 'error' ? 5000 : BASE) * slow
+  const ms = (t.action ? 9000 : t.tone === 'error' ? 5000 : BASE) * slow
   if (i >= 0) {
     // The same again: its words updated where it is (a money result added up), on screen a little longer.
     const old = list[i]

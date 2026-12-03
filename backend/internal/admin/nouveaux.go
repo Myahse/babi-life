@@ -19,6 +19,8 @@ import (
 //   - bouge: the Sim walked in it (the game's « bouge ») or did something (an interaction in its journal,
 //     the tutorial's first activity);
 //   - message: a first message written anywhere (Gbairai to a player, the Grin rooms, papa or maman);
+//   - bepc, embauche, salaire: the BEPC passed (or the souvenirs' made good), the first hire, the first shift
+//     paid (the server's own steps, sims/premiersPas.go: bepc_ok, embauche, premier_salaire);
 //   - d1, d7: came back the day after, the seventh day (user_days, as the retention).
 // What a later step can't happen without counts the earlier too (the Sim moved: it was in the street, it
 // had a perso), so the bars only go down, and the steps from before the update are not all missing.
@@ -34,6 +36,9 @@ type NewPlayersRow struct {
 	Street  int    `json:"street"`
 	Moved   int    `json:"moved"`
 	Message int    `json:"message"`
+	Bepc    int    `json:"bepc"`
+	Hired   int    `json:"hired"`
+	Paid    int    `json:"paid"`
 	D1Base  int    `json:"d1Base"`
 	D1      int    `json:"d1"`
 	D7Base  int    `json:"d7Base"`
@@ -88,6 +93,9 @@ const newPlayersCTE = `
 			EXISTS (SELECT 1 FROM sims s JOIN messages m ON m.from_sim = s.id WHERE s.user_id = n.id)
 				OR EXISTS (SELECT 1 FROM sims s JOIN grin g ON g.sim = s.id WHERE s.user_id = n.id)
 				OR EXISTS (SELECT 1 FROM sims s JOIN parent_messages pm ON pm.sim_id = s.id WHERE s.user_id = n.id AND pm.mine) AS message,
+			EXISTS (SELECT 1 FROM user_funnel x WHERE x.user_id = n.id AND x.step = 'bepc_ok') AS bepc,
+			EXISTS (SELECT 1 FROM user_funnel x WHERE x.user_id = n.id AND x.step = 'embauche') AS hired,
+			EXISTS (SELECT 1 FROM user_funnel x WHERE x.user_id = n.id AND x.step = 'premier_salaire') AS paid,
 			EXISTS (SELECT 1 FROM user_days x WHERE x.user_id = n.id AND x.day = n.d0 + 1) AS d1,
 			EXISTS (SELECT 1 FROM user_days x WHERE x.user_id = n.id AND x.day = n.d0 + 7) AS d7,
 			EXISTS (SELECT 1 FROM user_days x WHERE x.user_id = n.id AND x.day > n.d0) AS back
@@ -105,6 +113,7 @@ func newPlayersStats(ctx context.Context, db interface {
 		Gone: NewPlayersGone{LastStep: map[string]int{}, Screens: []ScreenCount{}}}
 	rows, err := db.Query(ctx, newPlayersCTE+`
 		SELECT d0, count(*), count(*) FILTER (WHERE made), count(*) FILTER (WHERE street), count(*) FILTER (WHERE bouge), count(*) FILTER (WHERE message),
+			count(*) FILTER (WHERE bepc), count(*) FILTER (WHERE hired), count(*) FILTER (WHERE paid),
 			bool_and(d0 <= current_date - 1), count(*) FILTER (WHERE d1), bool_and(d0 <= current_date - 7), count(*) FILTER (WHERE d7)
 		FROM f GROUP BY d0 ORDER BY d0 DESC`, days, source, platform)
 	if err != nil {
@@ -114,7 +123,7 @@ func newPlayersStats(ctx context.Context, db interface {
 		var c NewPlayersRow
 		var d time.Time
 		var d1Open, d7Open bool
-		if err := rows.Scan(&d, &c.Signups, &c.Sim, &c.Street, &c.Moved, &c.Message, &d1Open, &c.D1, &d7Open, &c.D7); err != nil {
+		if err := rows.Scan(&d, &c.Signups, &c.Sim, &c.Street, &c.Moved, &c.Message, &c.Bepc, &c.Hired, &c.Paid, &d1Open, &c.D1, &d7Open, &c.D7); err != nil {
 			rows.Close()
 			return out, err
 		}
@@ -131,6 +140,9 @@ func newPlayersStats(ctx context.Context, db interface {
 		t.Street += c.Street
 		t.Moved += c.Moved
 		t.Message += c.Message
+		t.Bepc += c.Bepc
+		t.Hired += c.Hired
+		t.Paid += c.Paid
 		t.D1Base += c.D1Base
 		t.D1 += c.D1
 		t.D7Base += c.D7Base

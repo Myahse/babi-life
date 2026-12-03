@@ -68,10 +68,11 @@ func autoPlay(a *game.Activity, played bool) {
 // errAutoNot: nothing under way that waits for its game.
 var errAutoNot = errors.New("rien à laisser se faire tout seul")
 
-// autoNow: POST /sims/{id}/auto — the game of the action under way left (« Laisser tomber » in le mode vie):
-// it plays by itself from now on, as if asked so from the start (its clock from when it began, AutoScore).
+// autoNow: POST /sims/{id}/auto — the game of the action under way left (« Laisser tomber » in le mode vie,
+// or anywhere with « premiers-pas-clairs »): it plays by itself from now on, as if asked so from the start
+// (its clock from when it began, AutoScore): the shift paid, the garba eaten, without the game.
 func (h *Handler) autoNow(w http.ResponseWriter, r *http.Request) {
-	if !lifeModeOpen(r.Context()) {
+	if !lifeModeOpen(r.Context()) && !premiersOpen(r.Context()) {
 		httpx.Error(w, http.StatusForbidden, "bientôt dans le jeu")
 		return
 	}

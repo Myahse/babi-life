@@ -17,7 +17,8 @@ import { useState } from 'react'
 import { aCommune } from '../lib/french'
 import { t as tr, tx } from '../lib/i18n'
 import { ExamsNeeded } from '../components/ExamsNeeded'
-import { LYCEES, examsGateOn, examsLabel } from '../game/examens'
+import { LYCEES, examsGateOn, examsLabel, workMissing } from '../game/examens'
+import { PREMIERS_KEY } from '../lib/premiersPas'
 
 export type Act = (label: string, icon: string, kind: string, call: () => Promise<ActionResult>) => Promise<boolean>
 
@@ -41,7 +42,7 @@ const DIPLOMA_NEEDED: Record<string, () => string> = {
   veterinaire: () => tr('vétérinaire : un Master en sciences ou en médecine'),
 }
 
-export function JobsApp({ world, sim, commune, act, onWalk, onMap, onAutoWork, onEtudes }: AppProps & { onWalk: (id: string) => void; onMap: () => void; /** The switch: to work by oneself as the hours come. */ onAutoWork: (on: boolean) => Promise<void>; /** The phone's « Études » app (its lycées, out of this commune). */ onEtudes?: () => void }) {
+export function JobsApp({ world, sim, commune, act, onWalk, onMap, onAutoWork, onEtudes, onGoPlace, onLycee }: AppProps & { onWalk: (id: string) => void; onMap: () => void; /** The switch: to work by oneself as the hours come. */ onAutoWork: (on: boolean) => Promise<void>; /** The phone's « Études » app (its lycées, out of this commune). */ onEtudes?: () => void; /** « premiers-pas-clairs »: « Y aller » to a place of the city (the trip ready in another commune). */ onGoPlace?: (id: string) => void; /** « premiers-pas-clairs »: to the nearest lycée. */ onLycee?: () => void }) {
   const city = cityOf(world, sim.city)!
   const career = world.careers.find((c) => c.id === sim.career)
   // L'armée behind its update (backend game/armee.go).
@@ -59,12 +60,17 @@ export function JobsApp({ world, sim, commune, act, onWalk, onMap, onAutoWork, o
   // « examens-avant-travail » (game/examens.ts): the exams each career asks for, and the way to the lycée.
   const exams = examsGateOn()
   const lyceeHere = commune.places.find((p) => LYCEES.has(p.id))
-  const toLycee = () => (lyceeHere ? onWalk(lyceeHere.id) : onEtudes ? onEtudes() : onMap())
+  const premiers = keyOpen(useFeatures(), PREMIERS_KEY)
+  const toLycee = () => (premiers && onLycee ? onLycee() : lyceeHere ? onWalk(lyceeHere.id) : onEtudes ? onEtudes() : onMap())
+  // « premiers-pas-clairs »: a place in another commune, « Y aller » (the trip ready), not the map to search.
+  const goTo = (id: string, here: boolean) => (here ? onWalk(id) : premiers && onGoPlace ? onGoPlace(id) : onMap())
   return (
     <div className="space-y-4">
       <DayCard sim={sim} />
+      {/* « premiers-pas-clairs »: no career without the BEPC, said first (« Étape 1 »), with the way to the lycée. */}
+      {premiers && !career && workMissing(sim, 'maquis').length > 0 && <ExamsNeeded sim={sim} career="maquis" onLycee={toLycee} />}
       {career ? (
-        <CareerCard world={world} sim={sim} commune={commune} act={act} onWalk={onWalk} onMap={onMap} onAutoWork={onAutoWork} toLycee={toLycee} />
+        <CareerCard world={world} sim={sim} commune={commune} act={act} onWalk={onWalk} onMap={onMap} onAutoWork={onAutoWork} toLycee={toLycee} goTo={premiers ? goTo : undefined} />
       ) : (
         <div className="rounded-[22px] bg-[#fff4e8] p-4">
           <div className="font-display text-lg font-extrabold">{tr('Tu cherches du travail')}</div>
@@ -98,8 +104,9 @@ export function JobsApp({ world, sim, commune, act, onWalk, onMap, onAutoWork, o
           {gigsDone && <p className="mb-2 text-sm font-bold text-[var(--color-ink-soft)]">{tr("Plus de petit boulot aujourd'hui : reviens demain.")}</p>}
           <ul className="motion-stagger space-y-2">
             {gigs.map(({ place, commune: cm, it }) => (
-              <Row key={place.id + it.id} icon={iconFor(it.icon)} colors={kindColors(place.kind)} title={it.label} sub={`${place.name} · ${cm.name}`} onClick={() => (cm.id === commune.id ? onWalk(place.id) : onMap())}>
+              <Row key={place.id + it.id} icon={iconFor(it.icon)} colors={kindColors(place.kind)} title={it.label} sub={`${place.name} · ${cm.name}`} onClick={() => goTo(place.id, cm.id === commune.id)}>
                 <Chip tone="good">{tx('+{0} Djai', { 0: amount(-it.cost) })}</Chip>
+                {premiers && <YAller />}
               </Row>
             ))}
           </ul>
@@ -141,14 +148,27 @@ function DayCard({ sim }: { sim: Sim }) {
   )
 }
 
-function CareerCard({ world, sim, commune, act, onWalk, onMap, onAutoWork, toLycee }: AppProps & { onWalk: (id: string) => void; onMap: () => void; onAutoWork: (on: boolean) => Promise<void>; toLycee: () => void }) {
+/** « Y aller » on a row (« premiers-pas-clairs »): the row's tap takes the Sim there. */
+function YAller() {
+  return (
+    <span className="ml-1 flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-ink)] px-2.5 py-1 text-[11px] font-extrabold whitespace-nowrap text-white" data-y-aller>
+      <MapPin size={12} /> {tr('Y aller')}
+    </span>
+  )
+}
+
+function CareerCard({ world, sim, commune, act, onWalk, onMap, onAutoWork, toLycee, goTo }: AppProps & { onWalk: (id: string) => void; onMap: () => void; onAutoWork: (on: boolean) => Promise<void>; toLycee: () => void; /** « premiers-pas-clairs »: « Y aller » to a workplace. */ goTo?: (id: string, here: boolean) => void }) {
   const [saving, setSaving] = useState(false)
   const c = world.careers.find((x) => x.id === sim.career)!
   const level = c.levels[sim.careerLevel]
   const next = c.levels[sim.careerLevel + 1]
   const need = neededToPromote(sim.careerLevel)
   const city = cityOf(world, sim.city)!
-  const workplaces = city.communes.flatMap((cm) => cm.places.filter((p) => p.kind === c.kind || c.also?.includes(p.kind)).map((p) => ({ p, cm })))
+  const all = city.communes.flatMap((cm) => cm.places.filter((p) => p.kind === c.kind || c.also?.includes(p.kind)).map((p) => ({ p, cm })))
+  // (« premiers-pas-clairs »: the nearest first.)
+  const at = city.communes.find((x) => x.id === sim.commune) ?? commune
+  const far = (x: (typeof all)[number]) => (x.cm.id === commune.id ? -1 : 0) + Math.hypot((x.p.lat || x.cm.lat) - at.lat, (x.p.lng || x.cm.lng) - at.lng)
+  const workplaces = goTo ? [...all].sort((a, b) => far(a) - far(b)) : all
   const colors = kindColors(c.kind)
 
   return (
@@ -223,8 +243,8 @@ function CareerCard({ world, sim, commune, act, onWalk, onMap, onAutoWork, toLyc
         {workplaces.map(({ p, cm }) => {
           const here = cm.id === commune.id
           return (
-            <Row key={p.id} icon={iconFor(world.kinds[p.kind].icon)} colors={colors} title={p.name} sub={here ? tr('{name} · tu es ici', { name: cm.name }) : cm.name} onClick={() => (here ? onWalk(p.id) : onMap())}>
-              {here ? <Footprints size={18} className="text-[var(--color-ink-soft)]" /> : <MapIcon size={18} className="text-[var(--color-ink-soft)]" />}
+            <Row key={p.id} icon={iconFor(world.kinds[p.kind].icon)} colors={colors} title={p.name} sub={here ? tr('{name} · tu es ici', { name: cm.name }) : cm.name} onClick={() => (goTo ? goTo(p.id, here) : here ? onWalk(p.id) : onMap())}>
+              {goTo ? <YAller /> : here ? <Footprints size={18} className="text-[var(--color-ink-soft)]" /> : <MapIcon size={18} className="text-[var(--color-ink-soft)]" />}
             </Row>
           )
         })}

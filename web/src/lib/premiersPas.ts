@@ -2,11 +2,21 @@ import { useEffect } from 'react'
 import { api } from './api'
 import { useSession } from '../store/session'
 import { whereabouts } from '../world3d/whereabouts'
+import { keyOpenNow, useKeyOpen } from './features'
 
 // The admin's « Nouveaux joueurs » (backend admin/nouveaux.go): what only the game sees of a new
 // player's first minutes: the 3D street there at last (« rue »), the Sim walking or doing something in it
 // (« bouge »), and the screen it is on (the last one tells where the ones who never came back left).
 // Only an account's first days; each step said once (the server keeps one row per account and step).
+// The way to the first pay (the BEPC, the first hire, the first shift paid: bepc_ok, embauche,
+// premier_salaire) is the server's to note (backend sims/premiersPas.go), whatever the update below.
+
+/** Des premiers pas plus clairs (the update « premiers-pas-clairs », backend sims/premiersPas.go): what stopped new players, mended. */
+export const PREMIERS_KEY = 'premiers-pas-clairs'
+/** The update open now (outside React). */
+export const premiersOpen = () => keyOpenNow(PREMIERS_KEY)
+/** The same, followed. */
+export const usePremiersOpen = () => useKeyOpen(PREMIERS_KEY)
 
 const DAY = 86400e3
 const age = () => {

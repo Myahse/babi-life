@@ -75,7 +75,7 @@ import { NewsApp, topicOf } from './NewsApp'
 import { ErrandsApp, ErrandsChip } from '../components/ErrandsApp'
 import { useEpreuveNow } from '../lib/epreuve'
 import { TestersCard, useTesterLinks } from '../components/TestersCard'
-import { NextGoal, ideaGoal, useNextGoal, type Goal } from '../components/NextGoal'
+import { NextGoal, ideaGoal, useNextGoal, workGoal, type Goal } from '../components/NextGoal'
 import { ZoneBanner } from '../components/ZoneBanner'
 import { FirstStory } from '../components/FirstStory'
 import { usePets } from '../lib/pets'
@@ -266,7 +266,8 @@ import { LotPlaceHud } from '../components/LotPlaceHud'
 import { useLotPlace } from '../store/lotPlace'
 import { t as tr, tn, tx, locale } from '../lib/i18n'
 import { reactToResult, setExpression, setSpeaking, type Expression } from '../avatar/expressions'
-import { currentScreen, screenSeen, usePremiersPas } from '../lib/premiersPas'
+import { currentScreen, PREMIERS_KEY, premiersOpen, screenSeen, usePremiersPas } from '../lib/premiersPas'
+import { isExamId } from '../components/defi/jeux/exams'
 import { useMesures } from '../lib/mesures'
 import { CARD, holdToasts, toast, useCardUp, useSteadyShort, useYielded } from '../lib/overlays'
 import { CardGate, MoneyDelta, OverlayHost, Steady } from '../components/OverlayHost'
@@ -439,6 +440,11 @@ export function Play() {
   }, [placeId])
   const [goTo, setGoTo] = useState<{ placeId: string; nonce: number } | null>(null)
   const [overlay, setOverlay] = useState<'phone' | 'map' | 'camera' | 'flashe' | null>(null)
+  // « premiers-pas-clairs »: the map opened on a place to go to (« Y aller » to a workplace in another commune), its trip ready.
+  const [mapFocus, setMapFocus] = useState<{ communeId: string; placeId: string } | null>(null)
+  useEffect(() => {
+    if (overlay !== 'map') setMapFocus(null)
+  }, [overlay])
   const overlayRef = useRef(overlay)
   overlayRef.current = overlay
   const [pending, setPending] = useState<{ label: string; icon: string; kind: string } | null>(null)
@@ -1036,7 +1042,10 @@ export function Play() {
       if (kind === 'social') refreshPlayers()
       return true
     } catch (e) {
-      toast({ tone: 'error', title: e instanceof ApiError && e.status === 0 ? tr('Hors ligne') : tr('Pas possible'), text: errorText(e, tr('Erreur')), money: 0 })
+      const text = errorText(e, tr('Erreur'))
+      // « premiers-pas-clairs »: a job refused for a diploma says where to get it.
+      const lycees = premiersOpen() && e instanceof ApiError && e.status !== 0 && /BEPC|BAC/.test(text)
+      toast({ tone: 'error', title: e instanceof ApiError && e.status === 0 ? tr('Hors ligne') : tr('Pas possible'), text, money: 0, ...(lycees ? { action: tr('Voir les lycées'), onTap: goLycee, urgent: true } : {}) })
       return false
     } finally {
       setPending(null)
@@ -1107,6 +1116,43 @@ export function Play() {
     lotRoute.current(id)
     zoneRoute.current(id)
     setGoTo({ placeId: id, nonce: Date.now() })
+  }
+  // « premiers-pas-clairs »: « Y aller » to a place of the city: walked to in this commune, else the map opened on
+  // it, its trip ready (the commune and « Arriver à » filled: WorldMap's focus).
+  const goPlace = (id: string) => {
+    if (!sim || !world) return
+    const cy = cityOf(world, sim.city)
+    if (!cy || cy.communes.find((x) => x.id === sim.commune)?.places.some((p) => p.id === id)) {
+      // (In one's own quartier's world, the commune's places are in Babi: out to Babi first, then the walk.)
+      if (qz.active && !qz.places.some((p) => p.id === id)) return (setOverlay(null), qz.setMode('babi'), void setTimeout(() => walkTo(id), 600))
+      return walkTo(id)
+    }
+    const cm = cy.communes.find((x) => x.places.some((p) => p.id === id))
+    setMapFocus(cm ? { communeId: cm.id, placeId: id } : null)
+    setOverlay('map')
+  }
+  // The lycée nearest (« Voir les lycées »): in the commune, walked to; else the nearest of the city; else the Études app.
+  const goLycee = () => {
+    if (!sim || !world) return
+    const cy = cityOf(world, sim.city)
+    const here = cy?.communes.find((x) => x.id === sim.commune)
+    const all = (cy?.communes ?? []).flatMap((cm) => cm.places.filter((p) => LYCEES.has(p.id)).map((p) => ({ p, d: here ? Math.hypot(p.lat - here.lat, p.lng - here.lng) - (cm.id === here.id ? 1 : 0) : 0 })))
+    const best = all.sort((a, b) => a.d - b.d)[0]
+    if (best) return goPlace(best.p.id)
+    setPhoneApp('etudes')
+    setOverlay('phone')
+  }
+  // The career's nearest workplace (« premiers-pas-clairs »: the work goal's « Y aller »): in the commune, walked to; else the trip there.
+  const goWorkplace = () => {
+    if (!sim || !world) return
+    const c = world.careers.find((x) => x.id === sim.career)
+    const cy = cityOf(world, sim.city)
+    const here = cy?.communes.find((x) => x.id === sim.commune)
+    if (!c || !cy || !here) return setOverlay('map')
+    const all = cy.communes.flatMap((cm) => cm.places.filter((p) => p.kind === c.kind || c.also?.includes(p.kind)).map((p) => ({ p, d: Math.hypot(p.lat - here.lat, p.lng - here.lng) - (cm.id === here.id ? 1 : 0) })))
+    const best = all.sort((a, b) => a.d - b.d)[0]
+    if (best) goPlace(best.p.id)
+    else setOverlay('map')
   }
   // Out of the house into the street. A baby goes in its pram: maman pushes it, or papa if she's cleaning;
   // both at it, it waits (world3d/carer.ts).
@@ -1634,6 +1680,10 @@ export function Play() {
   // Going there: the ride chosen (moto-taxi or taxi) and paid by the distance, its short screen, then set down there.
   const [zoneRide, setZoneRide] = useState<{ zone: BabiZone; arrive?: [number, number]; to?: string; metres: number } | null>(null)
   const [zoneTrip, setZoneTrip] = useState<{ zone: BabiZone; arrive?: [number, number]; to?: string; kind: RideKind } | null>(null)
+  // « premiers-pas-clairs »: the ride's sheet closed once there (a place reached, a ride taken another way).
+  useEffect(() => {
+    if (zoneRide && premiersOpen() && (placeId || sim?.activity)) setZoneRide(null)
+  }, [placeId, sim?.activity]) // eslint-disable-line react-hooks/exhaustive-deps
   const goZone = (z: BabiZone, arrive?: [number, number], to?: string) => {
     setZoneSheet(false)
     setOverlay(null)
@@ -2100,6 +2150,8 @@ export function Play() {
       .catch((e) => toast({ tone: 'error', title: tr('Pas possible'), text: errorText(e), money: 0 }))
   // « À faire maintenant » points to a lot: on it, the walk there (the arrow on the ground showing the way); else
   // the quartier's view, that lot shown with its card.
+  // « premiers-pas-clairs »: the BEPC to pass, the shift to do, before the quartier's own « À faire maintenant ».
+  const qWork = workGoal(sim)
   const goTodo = () => {
     const todo = qz.shown?.todo
     const lotId = todo?.lot === undefined ? null : todo.lot < 0 ? 'home' : `lot:${todo.lot}`
@@ -2123,7 +2175,7 @@ export function Play() {
   const qFree = qz.open && !!qz.own && !showInside && !placeId && !overlay && !clearView && !players && !qSheet && !sim.activity
   // Its card (out of it, visiting, « À faire maintenant »), not only its bar: the next goal gives it its place (one steady card,
   // the quartier's first while « mon-quartier » is open); with only the bar, the next goal shows over it.
-  const qCard = qFree && qz.active && (qz.scene === 'lot' || (qOutside && Date.now() > qStay) || (qz.visiting && !!qz.shown) || (!!qz.shown?.todo && !tuto))
+  const qCard = qFree && qz.active && (qz.scene === 'lot' || (qOutside && Date.now() > qStay) || (qz.visiting && !!qz.shown) || ((!!qz.shown?.todo || !!qWork) && !tuto))
   const zoneFree = !!zoneHere && !showInside && !placeId && !overlay && !clearView && !players && !qSheet && !zoneSheet && !sim.activity
   const zoneBlock = zoneFree ? (
     <div className="pointer-events-auto flex w-[min(86vw,340px)] flex-col items-start gap-1.5">
@@ -2132,7 +2184,7 @@ export function Play() {
   ) : null
   const quartierBlock = qFree && !zoneBlock ? (
     <div className="pointer-events-auto flex w-[min(78vw,300px)] flex-col items-start gap-1.5">
-      {qz.active && qz.scene === 'lot' && qz.shown && <LotBar lot={qHere} quartier={qz.visiting ? tr('Chez {0}', { 0: qz.shown.ownerName || qz.shown.name }) : qz.shown.name} visiting={qz.visiting} todo={!tuto && !qz.visiting ? qz.shown.todo : null} onVue={() => qz.showVue(qHere?.id ?? null)} onTodo={goTodo} onManage={() => setQSheet({ kind: 'gerer' })} onBuild={() => qHere && setQSheet({ kind: 'build', lot: qHere })} />}
+      {qz.active && qz.scene === 'lot' && qz.shown && <LotBar lot={qHere} quartier={qz.visiting ? tr('Chez {0}', { 0: qz.shown.ownerName || qz.shown.name }) : qz.shown.name} visiting={qz.visiting} todo={!tuto && !qz.visiting ? (qWork ? { id: 'premiers', kind: 'goal', text: qWork.text } : qz.shown.todo) : null} onVue={() => qz.showVue(qHere?.id ?? null)} onTodo={qWork ? () => goGoal(qWork) : goTodo} onManage={() => setQSheet({ kind: 'gerer' })} onBuild={() => qHere && setQSheet({ kind: 'build', lot: qHere })} />}
       {qz.active && qz.scene === 'lot' && !qz.visiting && elderNear && (
         <button
           className="btn animate-pop !py-2 !text-[14px]"
@@ -2162,6 +2214,8 @@ export function Play() {
   const goGoal = (g: Goal) => {
     if ('players' in g.go) return setPlayers({ focus: null })
     if ('app' in g.go) return (setPhoneApp(g.go.app as PhoneAppId), setOverlay('phone'))
+    if ('lycee' in g.go) return goLycee()
+    if ('work' in g.go) return goWorkplace()
     if (g.go.kind === 'home') return walkTo('home')
     const place = g.go.place
     if (place && commune.places.some((p) => p.id === place)) return walkTo(place)
@@ -2888,7 +2942,7 @@ export function Play() {
         </CardGate>
       )}
       {/* (Koffi's tutorial isn't a darkened card: the toasts of what is done go on beside it; the other cards wait for its end.) */}
-      {tutoOn && <CardGate id="tuto" prio={CARD.tuto} dim={false} on><Tutorial key={tutoChapter} simId={sim.id} chapter={tutoChapter} simple={simple} state={{ whereTo, placeId, overlay, menu: menuOpen }} onEnd={() => (setTuto(false), tutoChapter === 'adulte' && keyOpen(features, 'demandes') && keyOpen(features, 'histoires') && setFirstStory(true))} /></CardGate>}
+      {tutoOn && <CardGate id="tuto" prio={CARD.tuto} dim={false} on><Tutorial key={tutoChapter} simId={sim.id} chapter={tutoChapter} simple={simple} firstName={sim.firstName} onClear={() => (setPlaceId(null), setMenuOpen(false), setWhereTo(false))} state={{ whereTo, placeId, overlay, menu: menuOpen }} onEnd={() => (setTuto(false), tutoChapter === 'adulte' && keyOpen(features, 'demandes') && keyOpen(features, 'histoires') && setFirstStory(true))} /></CardGate>}
       {/* Straight after the tuto: the first story to pick, and its film (components/FirstStory.tsx) */}
       <CardGate id="first-story" prio={CARD.firstStory} on={firstStory && !overlay}>
         <FirstStory sim={sim} onDone={endFirstStory} />
@@ -3284,6 +3338,8 @@ export function Play() {
           onPractice={(k) => (setOverlay(null), setPhoneApp(null), setPractice(k))}
           street={!showInside}
           onWalk={walkTo}
+          onGoPlace={(id) => (setPhoneApp(null), goPlace(id))}
+          onLycee={() => (setPhoneApp(null), goLycee())}
           onBuild={(lot) => (setOverlay(null), setBuilding(lot ?? 0))}
           onDames={(p) => (setOverlay(null), setPhoneApp(null), setDamesAsk({ with: p.id, name: p.firstName, max: 10000 }))}
           onDamesOnline={(name) => (setOverlay(null), setPhoneApp(null), setDamesAsk({ with: 'npc', name, max: 2000 }))}
@@ -3353,7 +3409,7 @@ export function Play() {
         </Suspense>
       )}
       {overlay === 'camera' && <CameraView sim={sim} street={!showInside} onClose={() => setOverlay(null)} onGallery={() => (setPhoneApp('galerie'), setOverlay('phone'))} />}
-      {overlay === 'map' && <WorldMap world={world} sim={sim} night={c.isNight} desktop={desktop} onClose={() => (setOverlay(null), setZoneLook(false))} onTravel={travel} onWalk={(id) => (setOverlay(null), setZoneLook(false), walkTo(id))} zoned={zoned} zone={zoneHere} onZone={(z) => (setZoneLook(false), goZone(z))} look={zoneLook && zoneHere ? { zone: zoneHere, lat: city.communes.find((x) => x.id === sim.commune)!.lat, lng: city.communes.find((x) => x.id === sim.commune)!.lng } : undefined} />}
+      {overlay === 'map' && <WorldMap world={world} sim={sim} night={c.isNight} desktop={desktop} focus={mapFocus ?? undefined} onClose={() => (setOverlay(null), setZoneLook(false))} onTravel={travel} onWalk={(id) => (setOverlay(null), setZoneLook(false), walkTo(id))} zoned={zoned} zone={zoneHere} onZone={(z) => (setZoneLook(false), goZone(z))} look={zoneLook && zoneHere ? { zone: zoneHere, lat: city.communes.find((x) => x.id === sim.commune)!.lat, lng: city.communes.find((x) => x.id === sim.commune)!.lng } : undefined} />}
       {!simple && delivery && overlay !== 'phone' && <DeliveryPill delivery={delivery} now={now} onOpen={() => (setPhoneApp('golvo'), setOverlay('phone'))} />}
       {defi && defiAct.current && (
         <DefiSheet
@@ -3382,7 +3438,11 @@ export function Play() {
             // An action left without playing it isn't done (no clock to finish it any more): it stops. (The baby's games too.)
             // (Le mode vie: left to play by itself, it goes on by itself; asked to be played, it's left to play by itself from now on.)
             const life = lifeHere && sim.activity?.placeId === 'home' && GESTE_DEFIS.has(defi)
-            if (life && sim.activity && !sim.activity.defi && !sim.activity.auto) void api.lifeAuto(sim.id).then(apply, () => stop())
+            // « premiers-pas-clairs »: anywhere, the game closed lets the action go on by itself (the shift paid, the
+            // garba eaten: backend sims/lifemode.go autoNow); an exam left is still an exam not sat.
+            const goesOn = premiersOpen() && GESTE_DEFIS.has(defi) && !isExamId(sim.activity?.interaction.id)
+            if ((life || goesOn) && sim.activity && !sim.activity.defi && !sim.activity.auto)
+              void api.lifeAuto(sim.id).then((r) => (apply(r), !life && toast({ tone: 'done', title: tr('{0} continue sans le jeu', { 0: sim.activity?.interaction.label ?? '' }), text: tr('Résultat normal à la fin, comme si tu ne l’avais pas joué.'), money: 0 })), () => stop())
             else if ((GESTE_DEFIS.has(defi) || BABY_DEFIS.has(defi) || defi === 'circulation' || defi === 'evenement' || defi === 'epreuve') && sim.activity && !sim.activity.defi && !(life && sim.activity.auto)) stop()
             setDefi(null)
           }}
@@ -3452,7 +3512,7 @@ export function Play() {
         </>
       )}
       {sharing && <ShareSheet sharing={sharing} onClose={() => shareThis(null)} />}
-      {!overlay && (dropAsk ? <DropRouteAsk from={dropAsk.from} moto={dropAsk.moto} /> : <MotoOffer
+      {!overlay && !(zoneRide && premiersOpen()) && (dropAsk ? <DropRouteAsk from={dropAsk.from} moto={dropAsk.moto} /> : <MotoOffer
                 world={world}
                 sim={sim}
                 commune={commune}
@@ -3616,6 +3676,10 @@ type PhoneProps = {
   /** Out in the street (else in a room): what Tikitoko films. */
   street: boolean
   onWalk: (id: string) => void
+  /** « premiers-pas-clairs »: « Y aller » to a place of the city (the map's trip ready when it's in another commune). */
+  onGoPlace: (id: string) => void
+  /** « premiers-pas-clairs »: to the nearest lycée. */
+  onLycee: () => void
   onBuild: (lot?: number) => void
   /** Challenge a player friend to a game of dames. */
   onDames: (p: Player) => void
@@ -3633,7 +3697,7 @@ type PhoneProps = {
   onDrive: (v: Driven) => void
 }
 
-function Phone({ world, sim, commune, at, onAutoWork, journal, time, act, startApp, direct, gifts, achat, onResult, onConfirmAdult, delivery, onDelivery, onCollect, onClose, onMap, onCamera, onFlashe, onPractice, street, onWalk, onBuild, onDames, onDamesOnline, onDamesResume, onHuitTable, onHuitFriend, onHuitResume, onDrive, onTravel }: PhoneProps) {
+function Phone({ world, sim, commune, at, onAutoWork, journal, time, act, startApp, direct, gifts, achat, onResult, onConfirmAdult, delivery, onDelivery, onCollect, onClose, onMap, onCamera, onFlashe, onPractice, street, onWalk, onGoPlace, onLycee, onBuild, onDames, onDamesOnline, onDamesResume, onHuitTable, onHuitFriend, onHuitResume, onDrive, onTravel }: PhoneProps) {
   const [app, setApp] = useState<PhoneAppId | null>(startApp)
   // The admin's « Nouveaux joueurs » (lib/premiersPas.ts): the phone's app on screen.
   useEffect(() => screenSeen(`tel:${app ?? 'accueil'}`), [app])
@@ -3931,7 +3995,7 @@ function Phone({ world, sim, commune, at, onAutoWork, journal, time, act, startA
                 {DOCK.map((id) => APPS.find((a) => a.id === id))
                   .filter((a): a is Tile => !!a)
                   .map((a) => (
-                    <button key={a.id} onClick={(e) => openFrom(e, a.open)} className="flex justify-center transition-transform active:scale-90" aria-label={a.label}>
+                    <button key={a.id} onClick={(e) => openFrom(e, a.open)} className="flex justify-center transition-transform active:scale-90" aria-label={a.label} data-tour={a.id === 'map' ? 'carte-phone' : undefined}>
                       <span className="relative">
                         <PhoneIcon id={a.id} icon={a.icon} colors={a.colors} />
                         {a.id === 'messages' && journal.length > 0 && <Badge n={Math.min(99, journal.length)} />}
@@ -3986,6 +4050,8 @@ function Phone({ world, sim, commune, at, onAutoWork, journal, time, act, startA
                     onMap={onMap}
                     onAutoWork={onAutoWork}
                     onEtudes={keyOpen(feats, 'parcours-etudes') ? () => setApp('etudes') : undefined}
+                    onGoPlace={onGoPlace}
+                    onLycee={onLycee}
                   />
                 )}
                 {app === 'home' && <HomeApp world={world} sim={sim} commune={commune} act={act} onBuild={onBuild} onWalk={onWalk} onMap={onMap} />}
@@ -4356,7 +4422,10 @@ function InteractionMenu({ world, sim, city, commune, placeId, desktop, onClose,
   const { place, kind, life, roomHere, items: everything, busy, here, agenda, on, state } = pa
   // La cuisine ivoirienne: the dishes on the place's carte (Carte), the rest as before.
   const dishes = keyOpen(feats, CUISINE_KEY) ? everything.filter((it) => isDish(it.id)) : []
-  const items = dishes.length ? everything.filter((it) => !isDish(it.id)) : everything
+  // « premiers-pas-clairs »: at the workplace, « Aller au travail » first.
+  const pinWork = keyOpen(feats, PREMIERS_KEY)
+  const items0 = dishes.length ? everything.filter((it) => !isDish(it.id)) : everything
+  const items = pinWork && items0.some((it) => it.id === 'work') ? [...items0.filter((it) => it.id === 'work'), ...items0.filter((it) => it.id !== 'work')] : items0
   const colors = kindColors(place.kind)
   const carte = here && dishes.length > 0 && <Carte world={world} sim={sim} placeId={placeId} placeKind={place.kind} cityId={city.id} dishes={dishes} colors={colors} state={state} onPick={(it) => onPick(it, place.kind)} />
   // At a bank, with the robberies open: where the big job stands.
@@ -4552,9 +4621,9 @@ function InteractionMenu({ world, sim, city, commune, placeId, desktop, onClose,
                 const st = state(it)
                 return st.open && !st.broke && !st.reason && !st.busy
               }
-              const score = (it: Interaction) => (it.id === pa.epreuve ? 1000 : 0) + (Object.keys(sim.needs) as NeedKey[]).reduce((a, k) => a + Math.max(0, it.effect?.[k] ?? 0) * ((100 - sim.needs[k]) / 100) ** 2, 0)
+              const score = (it: Interaction) => (pinWork && it.id === 'work' ? 5000 : 0) + (it.id === pa.epreuve ? 1000 : 0) + (Object.keys(sim.needs) as NeedKey[]).reduce((a, k) => a + Math.max(0, it.effect?.[k] ?? 0) * ((100 - sim.needs[k]) / 100) ** 2, 0)
               const top = items
-                .filter(usable)
+                .filter((it) => usable(it) || (pinWork && it.id === 'work'))
                 .map((it) => [it, score(it)] as const)
                 .filter(([, v]) => v > 0)
                 .sort((a, b) => b[1] - a[1])
@@ -5369,6 +5438,10 @@ function MotoOffer({ world, sim, commune, act, onTaken, onOwn }: { world: World;
   useEffect(() => {
     if (toCar.active && offer && !walk && !paid) motoWalk()
   }, [offer, walk, paid])
+  // « premiers-pas-clairs »: one ride shown (the quickest one can pay), the others behind « Autres ».
+  const premiers = useKeyOpen(PREMIERS_KEY)
+  const [all, setAll] = useState(false)
+  useEffect(() => setAll(false), [offer])
   if (!offer || paid || walk || held || toCar.active) return null
   const car = onOwn ? pickCar(mine, sim.id, commune.id) : null
   const drunk = !!car && drankLately()
@@ -5424,7 +5497,27 @@ function MotoOffer({ world, sim, commune, act, onTaken, onOwn }: { world: World;
           </button>
         )
       })()}
-      <div className={`mt-2 grid gap-1.5 ${rides.length > 3 ? 'grid-cols-4' : 'grid-cols-3'}`}>
+      {premiers && !all && rides.length > 1 && (() => {
+        // The one: the moto-taxi if it can be paid, else the cheapest that can.
+        const fareOf = (r: (typeof rides)[number]) => (PUBLIC_RIDES.has(r.kind) ? discounted(rideFare(r.kind, offer), fareOff(world, sim)) : rideFare(r.kind, offer))
+        const r = rides.find((x) => x.kind === 'moto' && fareOf(x) <= sim.money) ?? [...rides].sort((a, b) => fareOf(a) - fareOf(b))[0]
+        const Icon = r.kind === 'moto' ? Bike : r.kind === 'gbaka' ? Bus : CarTaxiFront
+        return (
+          <div className="mt-2 flex items-center gap-2">
+            <button disabled={sim.money < fareOf(r)} onClick={() => void take(r)} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl bg-[var(--color-canvas)] p-2 text-left ring-2 ring-[var(--color-emerald)] disabled:opacity-40" data-moto-one>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full ring-1 ring-black/10" style={{ background: r.color, color: inkOn(r.color) }}>
+                <Icon size={18} strokeWidth={2.4} />
+              </span>
+              <span className="min-w-0 flex-1 truncate">{RIDES[r.kind].name}</span>
+              <span className="shrink-0 rounded-full bg-[var(--color-emerald)] px-3 py-1.5 text-xs text-white">{fcfa(fareOf(r))}</span>
+            </button>
+            <button className="shrink-0 text-xs text-[var(--color-ink-soft)] underline" onClick={() => setAll(true)}>
+              {tr('Autres')}
+            </button>
+          </div>
+        )
+      })()}
+      <div className={`mt-2 grid gap-1.5 ${rides.length > 3 ? 'grid-cols-4' : 'grid-cols-3'} ${premiers && !all && rides.length > 1 ? 'hidden' : ''}`}>
         {rides.map((r) => {
           const fare = PUBLIC_RIDES.has(r.kind) ? discounted(rideFare(r.kind, offer), fareOff(world, sim)) : rideFare(r.kind, offer)
           const Icon = r.kind === 'moto' ? Bike : r.kind === 'gbaka' ? Bus : CarTaxiFront
