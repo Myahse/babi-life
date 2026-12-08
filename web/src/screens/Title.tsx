@@ -3,8 +3,9 @@ import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google'
 import { inApp, nativeGoogleSignIn } from '../lib/native'
 import { Link, useNavigate } from 'react-router-dom'
 import { InstallButton } from '../components/InstallButton'
+import { AndroidDownload, ANDROID_APK, androidHere } from '../components/AndroidApp'
 import { useOnline } from '../lib/pwa'
-import { Clock3, Eye, EyeOff, HeartHandshake, Lock, Mail, MapPinned, Megaphone, Newspaper, Shirt, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { Clock3, Eye, EyeOff, HeartHandshake, Lock, Mail, MapPinned, Megaphone, Newspaper, Shirt, Smartphone, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { api, ApiError, errorText } from '../lib/api'
 import type { Look, User } from '../lib/types'
 import { useSession } from '../store/session'
@@ -281,6 +282,7 @@ export function Title() {
               </Link>
             </div>
             {googleButton('!min-h-[46px] short:!min-h-[42px] !text-[16px]')}
+            {androidHere() && <AndroidDownload compact />}
             {error && (
               <p className="bg-[#f6d9cf] px-2.5 py-1.5 text-[13px] leading-snug font-bold text-[var(--rust)]" role="alert">
                 {error}
@@ -403,6 +405,12 @@ export function Title() {
             <Link to="/pub" className="inline-flex items-center gap-1.5 text-[14px] font-extrabold underline-offset-4 hover:underline">
               <Megaphone size={16} strokeWidth={2.6} aria-hidden /> {t('Ta pub')}
             </Link>
+            {/* The Android app (components/AndroidApp.tsx), not for iPhones: they play on the web. */}
+            {!inApp() && !/iPhone|iPad|iPod/i.test(navigator.userAgent) && (
+              <a href={ANDROID_APK} rel="nofollow" className="hidden items-center gap-1.5 text-[14px] font-extrabold underline-offset-4 hover:underline sm:inline-flex">
+                <Smartphone size={16} strokeWidth={2.6} aria-hidden /> {t('Appli Android')}
+              </a>
+            )}
             <a href="/don" className="inline-flex items-center gap-1.5 text-[14px] font-extrabold underline-offset-4 hover:underline">
               <HeartHandshake size={16} strokeWidth={2.6} aria-hidden /> {t('Faire un don')}
             </a>

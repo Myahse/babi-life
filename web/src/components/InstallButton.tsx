@@ -4,11 +4,14 @@ import { useInstall, useOnline } from '../lib/pwa'
 import { t } from '../lib/i18n'
 import { useOverlays } from '../lib/overlays'
 import { useMaintenance } from './Maintenance'
+import { AndroidDownload, androidHere } from './AndroidApp'
 
 /** "Installer l'app": the browser's install dialog, or the steps on iPhone. */
 export function InstallButton({ className = '', sign = false }: { className?: string; /** Painted like the wish list's signs. */ sign?: boolean }) {
   const { mode, install } = useInstall()
   const [steps, setSteps] = useState(false)
+  // On Android, the real app (its APK) rather than the browser's shortcut.
+  if (androidHere()) return <AndroidDownload className={className} sign={sign} />
   if (!mode) return null
   return (
     <>
