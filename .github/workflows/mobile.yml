@@ -1,6 +1,8 @@
 # The Android app (mobile/): checked and built on every change, the APKs
 # kept as the run's artifacts (Actions → this run → « babi-life-apk »).
 # Signed with the release key from the repository's secrets (below).
+# The players' APK (all phones) is also put on the release « android », where
+# the site's « Télécharger l'appli Android » link (lifeinbabi.com/android) points.
 name: Mobile app
 
 on:
@@ -12,6 +14,8 @@ on:
 jobs:
   android:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: mobile
@@ -47,6 +51,19 @@ jobs:
           flutter build apk --release --target-platform android-arm64 --dart-define=TESTER=true --dart-define=FCM_APP_ID=${{ vars.FCM_APP_ID }} --dart-define=FCM_API_KEY=${{ vars.FCM_API_KEY }}
           mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/babi-life-testeur.apk
           rm -f build/app/outputs/flutter-apk/app-release.apk.sha1
+      # The players' APK: every phone (one file), a build number above the earlier ones so it installs over them.
+      - run: |
+          flutter build apk --release --build-number=$((10000 + ${{ github.run_number }})) --dart-define=FCM_APP_ID=${{ vars.FCM_APP_ID }} --dart-define=FCM_API_KEY=${{ vars.FCM_API_KEY }}
+          mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/babi-life.apk
+          rm -f build/app/outputs/flutter-apk/app-release.apk.sha1
+      # On the release « android » (lifeinbabi.com/android downloads it), replaced each time.
+      - name: Publish the APK
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android >/dev/null 2>&1 || gh release create android --title "Babi Life pour Android" --notes "L'appli Android de Babi Life : télécharge babi-life.apk, ouvre-le et installe-le." --latest=false
+          gh release upload android build/app/outputs/flutter-apk/babi-life.apk --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: babi-life-apk

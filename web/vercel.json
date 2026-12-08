@@ -1,6 +1,16 @@
 {
   "redirects": [
     {
+      "source": "/android",
+      "destination": "https://github.com/Myahse/babi-life/releases/download/android/babi-life.apk",
+      "permanent": false
+    },
+    {
+      "source": "/babi-life.apk",
+      "destination": "https://github.com/Myahse/babi-life/releases/download/android/babi-life.apk",
+      "permanent": false
+    },
+    {
       "source": "/sitemap",
       "destination": "/sitemap.xml",
       "permanent": true
