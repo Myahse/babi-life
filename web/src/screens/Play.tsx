@@ -75,7 +75,7 @@ import { NewsApp, topicOf } from './NewsApp'
 import { ErrandsApp, ErrandsChip } from '../components/ErrandsApp'
 import { useEpreuveNow } from '../lib/epreuve'
 import { TestersCard, useTesterLinks } from '../components/TestersCard'
-import { AndroidCard, androidCardDue } from '../components/AndroidApp'
+import { AndroidCard, androidCardDue, ANDROID_APK, androidHere } from '../components/AndroidApp'
 import { NextGoal, ideaGoal, useNextGoal, workGoal, type Goal } from '../components/NextGoal'
 import { ZoneBanner } from '../components/ZoneBanner'
 import { FirstStory } from '../components/FirstStory'
@@ -3902,6 +3902,8 @@ function Phone({ world, sim, commune, at, onAutoWork, journal, time, act, startA
     // How the game is shown on this phone: held sideways (components/Reglages.tsx).
     { id: 'reglages', label: tr('Réglages'), icon: Settings, colors: ['#b8c0cc', '#5c6676'], open: () => setApp('reglages') },
     { id: 'profile', label: tr('Profil'), icon: UserRound, colors: ['#ff8a9b', '#ff3d57'], open: () => navigate('/profil', { viewTransition: true }) },
+    // The Android app (components/AndroidApp.tsx): on an Android phone's browser, its download, always here.
+    ...(androidHere() ? [{ id: 'appli-android', label: tr('Appli Android'), icon: Smartphone, colors: ['#69e2a0', '#00a862'] as [string, string], open: () => window.location.assign(ANDROID_APK) }] : []),
     ] as Tile[]
   ).filter((a) => !life.minor || (a.id !== 'jobs' && a.id !== 'home'))
   // The dock: the map, the messages, the friends, the camera (when the phone is one's own; else the games).

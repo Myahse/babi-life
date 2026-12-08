@@ -9,6 +9,9 @@ import { t } from '../lib/i18n'
 
 export const ANDROID_APK = '/android'
 
+/** Anything but an iPhone or iPad, and not already in the app: the download is offered (a computer can send it on). */
+export const androidOffered = () => typeof navigator !== 'undefined' && !/iPhone|iPad|iPod/i.test(navigator.userAgent) && !inApp()
+
 /** An Android phone, in the browser (not already in the app). */
 export const androidHere = () => typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent) && !inApp()
 

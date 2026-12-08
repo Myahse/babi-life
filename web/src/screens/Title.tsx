@@ -3,7 +3,7 @@ import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google'
 import { inApp, nativeGoogleSignIn } from '../lib/native'
 import { Link, useNavigate } from 'react-router-dom'
 import { InstallButton } from '../components/InstallButton'
-import { AndroidDownload, ANDROID_APK, androidHere } from '../components/AndroidApp'
+import { AndroidDownload, ANDROID_APK, androidOffered } from '../components/AndroidApp'
 import { useOnline } from '../lib/pwa'
 import { Clock3, Eye, EyeOff, HeartHandshake, Lock, Mail, MapPinned, Megaphone, Newspaper, Shirt, Smartphone, UserRound, Users, type LucideIcon } from 'lucide-react'
 import { api, ApiError, errorText } from '../lib/api'
@@ -282,7 +282,7 @@ export function Title() {
               </Link>
             </div>
             {googleButton('!min-h-[46px] short:!min-h-[42px] !text-[16px]')}
-            {androidHere() && <AndroidDownload compact />}
+            {androidOffered() && <AndroidDownload compact />}
             {error && (
               <p className="bg-[#f6d9cf] px-2.5 py-1.5 text-[13px] leading-snug font-bold text-[var(--rust)]" role="alert">
                 {error}
@@ -444,6 +444,8 @@ export function Title() {
               {t("J'ai déjà un compte")}
             </button>
           </div>
+          {/* The Android app, a real button (components/AndroidApp.tsx); iPhones play on the web. */}
+          {androidOffered() && <AndroidDownload sign className="mt-4 max-w-md" />}
           {community('mt-3 inline-flex items-center gap-2 text-[17px] font-extrabold text-[var(--ci-green)] underline underline-offset-4')}
 
           {/* The cast */}
