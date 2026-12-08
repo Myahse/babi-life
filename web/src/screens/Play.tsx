@@ -75,6 +75,7 @@ import { NewsApp, topicOf } from './NewsApp'
 import { ErrandsApp, ErrandsChip } from '../components/ErrandsApp'
 import { useEpreuveNow } from '../lib/epreuve'
 import { TestersCard, useTesterLinks } from '../components/TestersCard'
+import { AndroidCard, androidCardDue } from '../components/AndroidApp'
 import { NextGoal, ideaGoal, useNextGoal, workGoal, type Goal } from '../components/NextGoal'
 import { ZoneBanner } from '../components/ZoneBanner'
 import { FirstStory } from '../components/FirstStory'
@@ -1661,6 +1662,8 @@ export function Play() {
   // « testeurs-android »: the card asking to test the Android app (its links pasted in /admin); « Plus tard » / « C'est fait » shut it.
   const testerLinks = useTesterLinks(keyOpen(feats, 'testeurs-android') && !!sim)
   const [testersShut, setTestersShut] = useState(false)
+  // The Android app's card (components/AndroidApp.tsx): Android phones in the browser, until downloaded.
+  const [androidCard, setAndroidCard] = useState(androidCardDue)
   // « babi-quartiers »: the world of Babi in real neighbourhoods, one at a time (world3d/open/babiZones.ts), not the
   // whole city open at once: its edge offers the ones next to it, the map and « Les quartiers » the others, by taxi.
   const zoned = keyOpen(feats, 'babi-quartiers') && !classic && !qz.active
@@ -3243,6 +3246,9 @@ export function Play() {
       </CardGate>
       <CardGate id="testeurs" prio={CARD.news} lane on={!!testerLinks && !testersShut && !tuto && !arriving && !defi && !players && !placeId && !overlay && !sim.activity}>
         {testerLinks && <TestersCard links={testerLinks} onClose={() => setTestersShut(true)} />}
+      </CardGate>
+      <CardGate id="appli-android" prio={CARD.news} lane on={androidCard && !testerLinks && !tuto && !arriving && !defi && !players && !placeId && !overlay && !sim.activity}>
+        <AndroidCard onClose={() => setAndroidCard(false)} />
       </CardGate>
       <CardGate id="quartier-move" prio={CARD.quartierMove} lane on={!!qz.own?.move && !qz.own.move.asked && !qz.visiting && !defi && !players && !placeId && !overlay}>
         {qz.own?.move && <DemenageQuartier simId={sim.id} move={qz.own.move} name={qz.own.name} />}
