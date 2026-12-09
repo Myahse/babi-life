@@ -71,6 +71,14 @@ var Templates = []Template{
 		Button: "Essayer", Link: "/jeu",
 	},
 	{
+		ID: "android", Label: "L'appli Android", Use: "Faire installer l'appli Android (lifeinbabi.com/android) : aux joueurs. Sur iPhone, on continue sur le site.",
+		Subject: "{prénom}, Babi Life a son appli Android", Preheader: "Plein écran, plus fluide, et ton perso te suit. Gratuit, en une minute.",
+		Tagline: "Nouveau", Title: "L'appli Android est là",
+		Text:   "Bonjour {prénom},\n\nBabi Life a maintenant sa vraie appli Android. Le jeu en plein écran, plus fluide, et une icône sur ton téléphone pour revenir à Babi en un geste.\n\nTon perso te suit : ouvre l'appli et connecte-toi avec le même compte (Google ou ton e-mail). Ta famille, ton argent, ta maison, tout est là.\n\nPour l'installer : touche le bouton depuis ton téléphone Android, ouvre le fichier téléchargé, puis autorise l'installation quand le téléphone te le demande. C'est fait en une minute.",
+		Button: "Télécharger l'appli Android", Link: "/android",
+		Note: "C'est gratuit. Sur iPhone, rien ne change : tu continues à jouer sur lifeinbabi.com.",
+	},
+	{
 		ID: "beta", Label: "Invitation à tester", Use: "Aux inscrits qui veulent tester avant tout le monde.",
 		Subject: "Teste Babi Life avant tout le monde", Preheader: "Tu as dit que tu voulais tester : c'est le moment.",
 		Tagline: "Testeur", Title: "Tu testes avant tout le monde",
